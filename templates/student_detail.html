@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ s.user.display_name }}{% endblock %}
+{% block content %}
+<div class="card mb-3 fade-up"><div class="card-pad profile-hero">
+  <div class="avatar-xl">{% if s.user.photo %}<img src="{{ s.user.photo.url }}" alt="">{% else %}{{ s.user.display_name|initials }}{% endif %}</div>
+  <div class="flex-grow-1"><h2 class="mb-1">{{ s.user.display_name }}</h2>
+    <div class="text-secondary">{{ s.roll_no|default:"No roll no" }} · {{ s.department.name }} · Semester {{ s.semester }}{% if s.academic_year %} · Batch {{ s.academic_year }}{% endif %}</div>
+    <div class="small text-secondary mt-1"><i class="bi bi-envelope"></i> {{ s.user.email|default:"—" }} · <i class="bi bi-telephone"></i> {{ s.user.phone|default:"—" }} · Guardian: {{ s.guardian_name|default:"—" }} {{ s.guardian_phone }}</div></div>
+  <a class="btn btn-soft no-print" href="{% url 'report_card' s.pk %}"><i class="bi bi-file-earmark-text me-1"></i>Report card</a></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card stat-mini"><div class="l">Attendance</div><div class="v text-{{ overall.percent|pct_tone:threshold }}">{% if overall.percent is not None %}{{ overall.percent|floatformat:1 }}%{% else %}—{% endif %}</div></div></div>
+  <div class="col-md-3"><div class="card stat-mini"><div class="l">CGPA</div><div class="v">{% if cgpa is not None %}{{ cgpa|floatformat:2 }}{% else %}—{% endif %}</div></div></div>
+  <div class="col-md-3"><div class="card stat-mini"><div class="l">Fee balance</div><div class="v {% if balance > 0 %}text-danger{% endif %}">{{ balance|money:site.currency }}</div></div></div>
+  <div class="col-md-3"><div class="card stat-mini"><div class="l">Books borrowed</div><div class="v">{{ books|length }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Attendance by course</h6></div>
+    {% for r in att %}<div class="list-row"><div class="grow"><b>{{ r.course.code }}</b> <span class="text-secondary small">{{ r.course.name }}</span>
+      <div class="progress progress-thin mt-1"><div class="progress-bar bg-{{ r.percent|pct_tone:threshold }}" style="width:{{ r.percent|default:0 }}%"></div></div></div><b>{% if r.percent is not None %}{{ r.percent|floatformat:0 }}%{% else %}—{% endif %}</b></div>
+    {% empty %}<div class="empty">No courses.</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Published results</h6></div>
+    {% for r in results %}<div class="list-row"><div class="grow"><b>{{ r.course.code }}</b> <span class="text-secondary small">{{ r.course.name }}</span></div><span class="text-secondary small">{{ r.percent }}%</span><span class="pill pill-info">{{ r.grade }}</span></div>
+    {% empty %}<div class="empty">No published results.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Receipt {{ p.receipt_no }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end gap-2 mb-3 no-print"><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button></div>
+<div class="paper">
+  <div class="d-flex justify-content-between align-items-start mb-4"><div><h3 class="mb-0">{{ site.name }}</h3><div class="small text-secondary">{{ site.address }}{% if site.phone %} · {{ site.phone }}{% endif %}</div></div>
+    <div class="text-end"><h4 class="mb-0">PAYMENT RECEIPT</h4><div class="small text-secondary">{{ p.receipt_no }}</div></div></div>
+  <table><tr><th style="width:35%">Received from</th><td>{{ p.invoice.student.user.display_name }} ({{ p.invoice.student.roll_no|default:"—" }})</td></tr>
+    <tr><th>Department</th><td>{{ p.invoice.student.department.name }} · Semester {{ p.invoice.student.semester }}</td></tr>
+    <tr><th>For</th><td>{{ p.invoice.title }}</td></tr><tr><th>Date</th><td>{{ p.paid_on|date:"j F Y" }}</td></tr>
+    <tr><th>Method</th><td>{{ p.get_method_display }}{% if p.reference %} · Ref {{ p.reference }}{% endif %}</td></tr>
+    <tr><th>Amount paid</th><td><b style="font-size:1.3rem">{{ p.amount|money:site.currency }}</b></td></tr>
+    <tr><th>Invoice balance</th><td>{{ p.invoice.balance|money:site.currency }}</td></tr><tr><th>Received by</th><td>{{ p.received_by.display_name|default:"Accounts office" }}</td></tr></table>
+  <p class="small text-secondary mt-4 mb-0">This is a computer-generated receipt.</p>
+</div>
+{% endblock %}

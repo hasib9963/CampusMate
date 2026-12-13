@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Notices</h1><p class="page-sub">Announcements for you</p></div>
+  <div class="d-flex gap-2">
+    <form class="input-group" style="max-width:260px"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" name="q" value="{{ q }}" placeholder="Search notices"></form>
+    {% if can_post %}<a class="btn btn-primary" href="{% url 'notice_add' %}"><i class="bi bi-plus-lg me-1"></i>Post notice</a>{% endif %}</div></div>
+<div class="d-grid gap-3">
+{% for n in page %}
+  <div class="notice {{ n.priority }} fade-up"><div class="d-flex justify-content-between gap-2 flex-wrap">
+    <div><b class="fs-6">{% if n.pinned %}<i class="bi bi-pin-angle-fill text-warning me-1"></i>{% endif %}{{ n.title }}</b>
+      <div class="small text-secondary mt-1">{{ n.created_at|date:"j M Y, H:i" }} · {{ n.created_by.display_name|default:"Administration" }} · {{ n.get_audience_display }}{% if n.department %} · {{ n.department.code }}{% endif %}{% if n.course %} · {{ n.course.code }}{% endif %}</div></div>
+    <div class="d-flex align-items-start gap-2">{{ n.priority|cell }}
+      {% if user.role == 1 or n.created_by_id == user.pk %}<form method="post" action="{% url 'notice_delete' n.pk %}" onsubmit="return confirm('Delete this notice?')">{% csrf_token %}<button class="btn btn-soft btn-icon text-danger"><i class="bi bi-trash3"></i></button></form>{% endif %}</div></div>
+    <div class="body mt-2">{{ n.body }}</div></div>
+{% empty %}<div class="card"><div class="empty"><i class="bi bi-megaphone"></i>No notices.</div></div>{% endfor %}
+</div>
+<div class="card mt-3">{% include "_pagination.html" %}</div>
+{% endblock %}

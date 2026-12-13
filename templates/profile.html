@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">My account</h1><p class="page-sub">Profile and security</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card fade-up"><div class="card-pad">
+    <div class="profile-hero mb-4"><div class="avatar-xl">{% if user.photo %}<img src="{{ user.photo.url }}" alt="">{% else %}{{ user.display_name|initials }}{% endif %}</div>
+      <div><h4 class="mb-0">{{ user.display_name }}</h4><div class="text-secondary">@{{ user.username }} · {{ user.get_role_display }}</div>
+        {% if extra %}<div class="small text-secondary mt-1">{{ extra.department.name }}{% if user.role == 3 %} · Semester {{ extra.semester }} · {{ extra.roll_no|default:"" }}{% else %} · {{ extra.designation }} · {{ extra.employee_id|default:"" }}{% endif %}</div>{% endif %}</div></div>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="profile">
+      {% include "_form_fields.html" with form=pform %}<button class="btn btn-primary mt-4"><i class="bi bi-check2-circle me-1"></i>Save profile</button></form></div></div></div>
+  <div class="col-lg-5"><div class="card fade-up"><div class="card-head"><h6><i class="bi bi-shield-lock me-1"></i>Change password</h6></div><div class="card-pad">
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="password">
+      <div class="row g-3">{% for f in wform %}<div class="col-12"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+      <button class="btn btn-primary mt-4">Update password</button></form></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome fade-up"><span class="chip"><i class="bi bi-person-workspace"></i>{{ user.teacher.designation }} · {{ user.teacher.department.name }}</span>
+  <h2>Hello, {{ user.first_name|default:user.username }}!</h2>
+  <p>You have {{ today_classes|length }} class{{ today_classes|length|pluralize:"es" }} today · {% now "l, j F" %}</p></div>
+{% if pending_attendance %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i><div><b>Attendance pending:</b>
+    {% for c in pending_attendance %}<a href="{% url 'attendance_take' c.pk %}" class="fw-semibold">{{ c.code }}</a>{% if not forloop.last %}, {% endif %}{% endfor %} — today's class{{ pending_attendance|length|pluralize:"es" }} not yet marked.</div></div>
+{% endif %}
+<div class="row g-3 mb-4">
+  {% for label, value, tone, icon, url, key in cards %}
+  <div class="col-6 col-xl-3"><a class="text-decoration-none" href="{% url url %}"><div class="card stat fade-up">
+    <div class="stat-icon ic-{{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+    <div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-head"><h6>Today's classes</h6><a class="small text-decoration-none" href="{% url 'timetable' %}">Full timetable</a></div>
+    <div class="card-pad">{% include "_classes.html" %}</div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-head"><h6>Upcoming exams</h6></div>
+    {% for e in exams %}<a class="attention" href="{% url 'course_detail' e.course.pk %}?tab=exams"><span class="icon-chip ic-danger"><i class="bi bi-pencil-square"></i></span>
+      <span class="flex-grow-1"><b class="d-block">{{ e.course.code }} · {{ e.title }}</b><span class="small text-secondary">{{ e.date|date:"D, j M" }}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% endif %}</span></span></a>
+    {% empty %}<div class="empty py-4"><i class="bi bi-emoji-smile"></i>No upcoming exams.</div>{% endfor %}
+    {% if to_grade %}<div class="card-head border-top"><h6>Waiting to be graded</h6></div>
+    {% for a in to_grade %}<a class="attention" href="{% url 'assignment_detail' a.pk %}"><span class="icon-chip ic-warning"><i class="bi bi-journal-check"></i></span>
+      <span class="flex-grow-1"><b class="d-block">{{ a.title }}</b><span class="small text-secondary">{{ a.course.code }}</span></span><span class="pill pill-warning">{{ a.n }} to grade</span></a>{% endfor %}{% endif %}
+  </div></div>
+</div>
+<div class="row g-3 mb-3">
+  {% for c in charts %}<div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>{{ c.title }}</h6></div><div class="card-pad"><div class="chart-box" style="height:260px"><canvas id="{{ c.id }}"></canvas></div></div></div></div>{% endfor %}
+</div>
+<div class="card"><div class="card-head"><h6>Notices</h6><div><a class="btn btn-sm btn-primary" href="{% url 'notice_add' %}"><i class="bi bi-plus-lg me-1"></i>Post to my class</a> <a class="btn btn-sm btn-soft" href="{% url 'notices' %}">All notices</a></div></div>{% include "_notices_mini.html" %}</div>
+{% endblock %}
+{% block scripts %}{% include "_charts.html" %}{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Admin tools</h1><p class="page-sub">Bulk operations for the academic cycle</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card fade-up"><div class="card-head"><h6><i class="bi bi-arrow-up-circle me-1"></i>Promote students to next semester</h6></div><div class="card-pad">
+    <p class="text-secondary small">Moves every approved student of the chosen department and semester up by one semester. Students are notified. This cannot be undone automatically.</p>
+    <form method="post" onsubmit="return confirm('Promote these students to the next semester?')">{% csrf_token %}{% include "_form_fields.html" %}<button class="btn btn-primary mt-4"><i class="bi bi-arrow-up-circle me-1"></i>Promote students</button></form></div></div></div>
+  <div class="col-lg-6"><div class="card fade-up"><div class="card-head"><h6>Shortcuts</h6></div><div class="card-pad"><div class="row g-2">
+    <div class="col-6"><a class="quick" href="{% url 'invoice_bulk' %}"><i class="bi bi-receipt"></i>Bulk invoices</a></div>
+    <div class="col-6"><a class="quick" href="{% url 'reports' %}"><i class="bi bi-graph-up-arrow"></i>Reports</a></div>
+    <div class="col-6"><a class="quick" href="{% url 'crud_list' 'year' %}"><i class="bi bi-calendar3"></i>Academic years</a></div>
+    <div class="col-6"><a class="quick" href="{% url 'site_settings' %}"><i class="bi bi-gear-fill"></i>Settings</a></div></div></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="pill pill-info mb-2">{{ course.code }}</span><h1 class="page-title">{{ a.title }}</h1>
+  <p class="page-sub">Due {{ a.due_at|date:"l, j M Y · H:i" }} · max {{ a.max_marks|floatformat:"-1" }} marks{% if a.due_at < now %} · <span class="text-danger fw-semibold">deadline passed</span>{% endif %}</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-soft" href="{% url 'course_detail' course.pk %}?tab=assignments"><i class="bi bi-arrow-left me-1"></i>Course</a>
+  {% if is_manager %}<a class="btn btn-soft" href="{% url 'assignment_edit' a.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <form method="post" action="{% url 'assignment_delete' a.pk %}" onsubmit="return confirm('Delete this assignment and all submissions?')">{% csrf_token %}<button class="btn btn-soft text-danger"><i class="bi bi-trash3"></i></button></form>{% endif %}</div></div>
+<div class="card mb-3 fade-up"><div class="card-pad"><div style="white-space:pre-line">{{ a.description|default:"No instructions provided." }}</div>
+  {% if a.attachment %}<a class="btn btn-soft btn-sm mt-3" href="{{ a.attachment.url }}" download><i class="bi bi-paperclip me-1"></i>Download attachment</a>{% endif %}</div></div>
+{% if is_manager %}
+<form method="post">{% csrf_token %}
+<div class="card fade-up"><div class="card-head"><h6>Submissions ({{ n_sub }}/{{ n_students }})</h6><div class="progress progress-thin" style="width:160px"><div class="progress-bar bg-success" style="width:{% widthratio n_sub n_students 100 %}%"></div></div></div>
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Student</th><th>Submitted</th><th>Work</th><th style="width:120px">Marks</th><th style="min-width:220px">Feedback</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td><div class="cell-name"><span class="avatar-sm">{{ r.student.user.display_name|initials }}</span>{{ r.student.user.display_name }}</div></td>
+      {% if r.sub %}<td>{{ r.sub.submitted_at|date:"j M, H:i" }}{% if r.sub.is_late %} <span class="pill pill-warning">Late</span>{% endif %}</td>
+        <td>{% if r.sub.file %}<a href="{{ r.sub.file.url }}" download><i class="bi bi-file-earmark-arrow-down"></i> File</a>{% endif %}{% if r.sub.text %}<div class="small text-secondary" style="max-width:260px">{{ r.sub.text|truncatechars:120 }}</div>{% endif %}</td>
+        <td><input class="form-control form-control-sm" type="number" step="0.01" min="0" max="{{ a.max_marks }}" name="marks_{{ r.student.pk }}" value="{{ r.sub.marks|default_if_none:'' }}"></td>
+        <td><input class="form-control form-control-sm" name="feedback_{{ r.student.pk }}" value="{{ r.sub.feedback }}" placeholder="Feedback…"></td>
+      {% else %}<td colspan="4">{{ "Missing"|cell }}</td>{% endif %}</tr>
+    {% empty %}<tr><td colspan="5"><div class="empty">No students in this course.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% if n_sub %}<div class="card-pad border-top"><button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Save grades</button><span class="small text-secondary ms-2">Students are notified when a grade is saved.</span></div>{% endif %}
+</div></form>
+{% else %}
+<div class="card fade-up"><div class="card-head"><h6>Your submission</h6>{% if sub %}{% if sub.marks is not None %}<span class="pill pill-success">Graded</span>{% elif sub.is_late %}<span class="pill pill-warning">Submitted late</span>{% else %}<span class="pill pill-info">Submitted</span>{% endif %}{% endif %}</div>
+  <div class="card-pad">
+  {% if sub and sub.marks is not None %}
+    <div class="d-flex align-items-center gap-3 mb-3"><div class="stat-value">{{ sub.marks|floatformat:"-1" }}<small class="text-secondary fs-6"> / {{ a.max_marks|floatformat:"-1" }}</small></div></div>
+    {% if sub.feedback %}<div class="notice"><b>Teacher feedback</b><div class="body">{{ sub.feedback }}</div></div>{% endif %}
+  {% else %}
+    {% if sub %}<p class="text-secondary small">Submitted {{ sub.submitted_at|date:"j M Y, H:i" }}. You can resubmit until it is graded.{% if sub.file %} <a href="{{ sub.file.url }}" download>Your file</a>.{% endif %}</p>{% endif %}
+    {% if a.due_at < now %}<div class="alert alert-warning py-2"><i class="bi bi-clock-history"></i><div>The deadline has passed. A submission now will be marked <b>late</b>.</div></div>{% endif %}
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">Upload file</label><input class="form-control" type="file" name="file"></div>
+      <div class="mb-3"><label class="form-label">Or write your answer</label><textarea class="form-control" name="text" rows="5">{{ sub.text|default:"" }}</textarea></div>
+      <button class="btn btn-primary"><i class="bi bi-send me-1"></i>{% if sub %}Resubmit{% else %}Submit{% endif %}</button>
+    </form>
+  {% endif %}
+  </div></div>
+{% endif %}
+{% endblock %}

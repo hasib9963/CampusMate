@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome fade-up"><span class="chip"><i class="bi bi-shield-check"></i>Administrator</span>
+  <h2>Good {% now "H" as h %}{% if h|add:0 < 12 %}morning{% elif h|add:0 < 17 %}afternoon{% else %}evening{% endif %}, {{ user.first_name|default:user.username }}!</h2>
+  <p>Here's how {{ site.name }} is doing today · {% now "l, j F" %}</p></div>
+<div class="row g-3 mb-4">
+  {% for label, value, tone, icon, url, key in cards %}
+  <div class="col-6 col-xl-3"><a class="text-decoration-none" href="{% if key %}{% url url key %}{% else %}{% url url %}{% endif %}"><div class="card stat fade-up">
+    <div class="stat-icon ic-{{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+    <div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card h-100"><div class="card-head"><h6>Quick actions</h6></div>
+    <div class="card-pad"><div class="row g-2">
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'student' %}"><i class="bi bi-person-plus-fill"></i>Add student</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'teacher' %}"><i class="bi bi-person-badge-fill"></i>Add teacher</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'course' %}"><i class="bi bi-journal-plus"></i>Add course</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'notice_add' %}"><i class="bi bi-megaphone-fill"></i>Post notice</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'invoice_bulk' %}"><i class="bi bi-receipt"></i>Bulk invoices</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'book_issue' %}"><i class="bi bi-box-arrow-right"></i>Issue book</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'department' %}"><i class="bi bi-building-add"></i>Add department</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'slot' %}"><i class="bi bi-clock-history"></i>Schedule class</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'crud_add' 'event' %}"><i class="bi bi-calendar-plus"></i>Add event</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'reports' %}"><i class="bi bi-graph-up-arrow"></i>Reports</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'tools' %}"><i class="bi bi-arrow-up-circle"></i>Promote batch</a></div>
+      <div class="col-4 col-md-2"><a class="quick" href="{% url 'site_settings' %}"><i class="bi bi-gear-fill"></i>Settings</a></div>
+    </div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-head"><h6>Needs your attention</h6></div>
+    {% for label, n, url, icon, tone in attention %}
+      <a class="attention" href="{% url url %}"><span class="icon-chip ic-{{ tone }}"><i class="bi bi-{{ icon }}"></i></span><span class="flex-grow-1">{{ label }}</span><span class="pill pill-{{ tone }}">{{ n }}</span></a>
+    {% empty %}<div class="empty py-4"><i class="bi bi-patch-check"></i>Everything is up to date.</div>{% endfor %}
+  </div></div>
+</div>
+<div class="row g-3 mb-3">
+  {% for c in charts %}<div class="col-lg-{% if forloop.last %}4{% else %}4{% endif %}"><div class="card h-100"><div class="card-head"><h6>{{ c.title }}</h6></div>
+    <div class="card-pad"><div class="chart-box" style="height:260px"><canvas id="{{ c.id }}"></canvas></div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Latest notices</h6><a class="small text-decoration-none" href="{% url 'notices' %}">View all</a></div>{% include "_notices_mini.html" %}</div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Upcoming on the calendar</h6><a class="small text-decoration-none" href="{% url 'calendar' %}">Open calendar</a></div>
+    {% for e in events %}<div class="list-row"><span class="icon-chip ic-primary"><i class="bi bi-calendar-event"></i></span>
+      <div class="grow"><b class="d-block">{{ e.title }}</b><span class="small text-secondary">{{ e.start_date|date:"D, j M" }}{% if e.end_date %} → {{ e.end_date|date:"j M" }}{% endif %}</span></div>{{ e.get_kind_display|cell }}</div>
+    {% empty %}<div class="empty py-4"><i class="bi bi-calendar2"></i>No upcoming events.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}
+{% block scripts %}{% include "_charts.html" %}{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Registration requests</h1><p class="page-sub">New teachers and students can log in only after you approve them.</p></div></div>
+<div class="card fade-up"><div class="table-responsive"><table class="table table-modern table-hover align-middle">
+  <thead><tr><th>Applicant</th><th>Role</th><th>Username</th><th>Email</th><th>Details</th><th>Registered</th><th>Status</th><th class="text-end">Action</th></tr></thead><tbody>
+  {% for r in rows %}{% with u=r.user %}<tr><td><div class="cell-name"><span class="avatar-sm">{{ u.display_name|initials }}</span>{{ u.display_name }}</div></td><td>{{ u.get_role_display }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ r.detail }}</td>
+    <td>{{ u.date_joined|date:"M j, Y" }}</td><td>{{ u.get_approval_status_display|cell }}</td>
+    <td class="text-end text-nowrap"><form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="pk" value="{{ u.pk }}">
+      <button name="action" value="approve" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1"></i>Approve</button>
+      {% if u.approval_status != 2 %}<button name="action" value="reject" class="btn btn-sm btn-soft text-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>{% endif %}</form></td></tr>{% endwith %}
+  {% empty %}<tr><td colspan="8"><div class="empty"><i class="bi bi-patch-check"></i>All caught up — no pending registrations.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

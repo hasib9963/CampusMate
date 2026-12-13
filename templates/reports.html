@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Reports</h1><p class="page-sub">{{ title }}</p></div><a class="btn btn-soft" href="?{{ qs }}{% if qs %}&{% endif %}export=csv"><i class="bi bi-download me-1"></i>Export CSV</a></div>
+<ul class="nav nav-pills tabs-modern mb-3"><li class="nav-item"><a class="nav-link {% if kind == 'attendance' %}active{% endif %}" href="?type=attendance">Attendance defaulters</a></li>
+  <li class="nav-item"><a class="nav-link {% if kind == 'fees' %}active{% endif %}" href="?type=fees">Fee dues</a></li><li class="nav-item"><a class="nav-link {% if kind == 'departments' %}active{% endif %}" href="?type=departments">Department summary</a></li></ul>
+<div class="card fade-up">
+  {% if kind != 'departments' %}<form method="get" class="card-pad pb-0 row g-2"><input type="hidden" name="type" value="{{ kind }}">
+    <div class="col-md-4"><select class="form-select" name="department" onchange="this.form.submit()"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select class="form-select" name="semester" onchange="this.form.submit()"><option value="">All semesters</option>{% for s in semesters %}<option value="{{ s }}" {% if sem == s|stringformat:"s" %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select></div></form>{% endif %}
+  <div class="table-responsive mt-3"><table class="table table-modern table-hover"><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+  {% for r in rows %}<tr>{% for c in r %}<td>{% if forloop.first and kind != 'departments' %}<div class="cell-name"><span class="avatar-sm">{{ c|initials }}</span>{{ c }}</div>{% else %}{{ c|cell }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ headers|length }}"><div class="empty"><i class="bi bi-patch-check"></i>Nothing to report — all good!</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

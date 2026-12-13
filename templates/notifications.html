@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Notifications</h1><p class="page-sub">Your activity inbox</p></div>
+  <form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<button class="btn btn-soft"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form></div>
+<div class="card fade-up">
+  {% for n in page %}<a class="notif-item {% if not n.is_read %}unread{% endif %}" href="{% url 'notification_open' n.pk %}"><span class="notif-ico"><i class="bi bi-bell"></i></span>
+    <span class="flex-grow-1"><b class="d-block">{{ n.title }}</b><span class="small text-secondary">{{ n.message }}</span></span><span class="small text-secondary text-nowrap">{{ n.created_at|timesince }} ago</span></a>
+  {% empty %}<div class="empty"><i class="bi bi-bell-slash"></i>No notifications yet.</div>{% endfor %}
+  {% include "_pagination.html" %}</div>
+{% endblock %}

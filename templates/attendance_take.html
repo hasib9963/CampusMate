@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Attendance · {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Attendance · {{ course.code }}</h1><p class="page-sub">{{ course.name }} · {{ rows|length }} student{{ rows|length|pluralize }}</p></div>
+  <a class="btn btn-soft" href="{% url 'course_detail' course.pk %}?tab=attendance"><i class="bi bi-arrow-left me-1"></i>Back to course</a></div>
+<div class="card mb-3 fade-up"><div class="card-pad d-flex flex-wrap gap-3 align-items-end">
+  <form method="get" class="d-flex gap-2 align-items-end"><div><label class="form-label">Class date</label><input type="date" class="form-control" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
+    <button class="btn btn-soft">Go</button></form>
+  {% if recent %}<div class="small text-secondary">Recent: {% for d in recent %}<a class="me-2" href="?date={{ d|date:'Y-m-d' }}">{{ d|date:"j M" }}</a>{% endfor %}</div>{% endif %}
+  {% if saved %}<span class="pill pill-info ms-auto"><i class="bi bi-pencil"></i>Editing saved attendance</span>{% endif %}
+</div></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+<div class="card fade-up">
+  <div class="card-head"><div><h6>{{ day|date:"l, j F Y" }}</h6><span id="present-count" class="text-secondary small"></span></div>
+    <div class="d-flex gap-2"><button type="button" class="btn btn-soft btn-sm" data-set-all="P"><i class="bi bi-check2-all me-1"></i>All present</button>
+      <button type="button" class="btn btn-soft btn-sm" data-set-all="A"><i class="bi bi-x-lg me-1"></i>All absent</button></div></div>
+  {% for s, status in rows %}
+  <div class="att-row"><span class="cell-name"><span class="avatar-sm">{{ s.user.display_name|initials }}</span><span>{{ s.user.display_name }}<small class="d-block text-secondary fw-normal">{{ s.roll_no|default:"" }}</small></span></span>
+    <div class="btn-group att-radio" role="group">
+      <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="p{{ s.pk }}" value="P" {% if status == 'P' %}checked{% endif %}><label class="btn btn-outline-success" for="p{{ s.pk }}">Present</label>
+      <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="l{{ s.pk }}" value="L" {% if status == 'L' %}checked{% endif %}><label class="btn btn-outline-warning" for="l{{ s.pk }}">Late</label>
+      <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="a{{ s.pk }}" value="A" {% if status == 'A' %}checked{% endif %}><label class="btn btn-outline-danger" for="a{{ s.pk }}">Absent</label>
+    </div></div>
+  {% empty %}<div class="empty"><i class="bi bi-person-x"></i>No approved students in this department and semester.</div>{% endfor %}
+  {% if rows %}<div class="card-pad border-top"><button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Save attendance</button>
+    <span class="small text-secondary ms-2">Students who fall below the minimum are notified automatically.</span></div>{% endif %}
+</div></form>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const c = document.getElementById('present-count');
+  const upd = () => { const all = document.querySelectorAll('.att-row'); let p = 0;
+    all.forEach(r => { const a = r.querySelector('input[value=A]'); if (a && !a.checked) p++; }); if (c) c.textContent = p + ' / ' + all.length + ' attending'; };
+  document.querySelectorAll('[data-set-all]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.att-row input[value=' + b.dataset.setAll + ']').forEach(i => i.checked = true); upd(); }));
+  document.querySelectorAll('.att-row input').forEach(i => i.addEventListener('change', upd)); upd();
+});
+</script>
+{% endblock %}

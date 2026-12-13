@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Helpdesk{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Helpdesk</h1><p class="page-sub">Requests from teachers and students</p></div>
+  <div class="btn-group"><a class="btn {% if show == 'open' %}btn-primary{% else %}btn-soft{% endif %}" href="?show=open">Open</a><a class="btn {% if show == 'all' %}btn-primary{% else %}btn-soft{% endif %}" href="?show=all">All</a></div></div>
+<div class="d-grid gap-3">
+{% for t in tickets %}<div class="card fade-up"><div class="card-pad">
+  <div class="d-flex justify-content-between flex-wrap gap-2"><div><b>{{ t.subject }}</b><div class="small text-secondary">{{ t.user.display_name }} ({{ t.user.get_role_display }}) · {{ t.category }} · {{ t.created_at|date:"j M Y, H:i" }}</div></div>{% if t.resolved %}{{ "Resolved"|cell }}{% else %}{{ "Open"|cell }}{% endif %}</div>
+  <p class="mt-2 mb-3">{{ t.message }}</p>
+  <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="pk" value="{{ t.pk }}"><div class="col-lg-9"><textarea class="form-control" name="reply" rows="2" placeholder="Write a reply…">{{ t.reply }}</textarea></div>
+    <div class="col-lg-3 d-flex flex-column gap-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="resolved" value="1" id="r{{ t.pk }}" {% if t.resolved %}checked{% endif %}><label class="form-check-label small" for="r{{ t.pk }}">Mark resolved</label></div>
+      <button class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i>Send reply</button></div></form></div></div>
+{% empty %}<div class="card"><div class="empty"><i class="bi bi-patch-check"></i>No tickets to show.</div></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Search</h1><p class="page-sub">{% if q %}{{ total }} result{{ total|pluralize }} for “{{ q }}”{% else %}Type at least 2 characters{% endif %}</p></div></div>
+{% if q and not total %}<div class="card"><div class="empty"><i class="bi bi-search"></i>Nothing found.</div></div>{% endif %}
+<div class="row g-3">
+{% if res.courses %}<div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Courses</h6></div>{% for r in res.courses %}<div class="list-row"><span class="icon-chip ic-primary"><i class="bi bi-journal-bookmark-fill"></i></span>
+  <div class="grow"><b>{{ r.c.code }} · {{ r.c.name }}</b><div class="small text-secondary">{{ r.c.department.name }} · Sem {{ r.c.semester }}</div></div>{% if r.link %}<a class="btn btn-soft btn-sm" href="{% url 'course_detail' r.c.pk %}">Open</a>{% endif %}</div>{% endfor %}</div></div>{% endif %}
+{% if res.students %}<div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Students</h6></div>{% for s in res.students %}<div class="list-row"><span class="avatar-sm">{{ s.user.display_name|initials }}</span>
+  <div class="grow"><b>{{ s.user.display_name }}</b><div class="small text-secondary">{{ s.roll_no }} · {{ s.department.code }} · Sem {{ s.semester }}</div></div><a class="btn btn-soft btn-sm" href="{% url 'student_detail' s.pk %}">Profile</a></div>{% endfor %}</div></div>{% endif %}
+{% if res.teachers %}<div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Teachers</h6></div>{% for t in res.teachers %}<div class="list-row"><span class="avatar-sm">{{ t.user.display_name|initials }}</span>
+  <div class="grow"><b>{{ t.user.display_name }}</b><div class="small text-secondary">{{ t.designation }} · {{ t.department.name }}</div></div></div>{% endfor %}</div></div>{% endif %}
+{% if res.books %}<div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Library</h6></div>{% for b in res.books %}<div class="list-row"><span class="icon-chip ic-info"><i class="bi bi-book-half"></i></span>
+  <div class="grow"><b>{{ b.title }}</b><div class="small text-secondary">{{ b.author }}</div></div>{% if b.available %}<span class="pill pill-success">{{ b.available }} available</span>{% else %}<span class="pill pill-danger">All out</span>{% endif %}</div>{% endfor %}</div></div>{% endif %}
+{% if res.notices %}<div class="col-12"><div class="card"><div class="card-head"><h6>Notices</h6></div>{% for n in res.notices %}<a class="attention" href="{% url 'notices' %}?q={{ q|urlencode }}"><span class="icon-chip ic-warning"><i class="bi bi-megaphone-fill"></i></span><span class="flex-grow-1"><b>{{ n.title }}</b><span class="d-block small text-secondary">{{ n.created_at|date:"j M Y" }}</span></span></a>{% endfor %}</div></div>{% endif %}
+</div>
+{% endblock %}

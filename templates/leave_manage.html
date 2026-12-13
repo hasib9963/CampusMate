@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Leave requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Leave requests</h1><p class="page-sub">Review requests from teachers and students</p></div>
+  <div class="btn-group"><a class="btn {% if show == 'pending' %}btn-primary{% else %}btn-soft{% endif %}" href="?show=pending">Pending</a><a class="btn {% if show == 'all' %}btn-primary{% else %}btn-soft{% endif %}" href="?show=all">All</a></div></div>
+<div class="card fade-up">
+  {% for l in leaves %}<div class="list-row flex-wrap align-items-start"><span class="avatar-sm">{{ l.applicant.display_name|initials }}</span>
+    <div class="grow"><b>{{ l.applicant.display_name }}</b> <span class="text-secondary small">· {{ l.applicant.get_role_display }} · {{ l.leave_type }}</span>
+      <div class="small">{{ l.from_date|date:"j M" }} – {{ l.to_date|date:"j M Y" }} ({{ l.days }} day{{ l.days|pluralize }})</div><div class="small text-secondary">{{ l.reason }}</div>
+      {% if l.admin_remark %}<div class="small mt-1"><i class="bi bi-chat-left-text"></i> {{ l.admin_remark }}</div>{% endif %}</div>
+    {% if l.status == 0 %}<form method="post" class="d-flex gap-2 align-items-center flex-wrap">{% csrf_token %}<input type="hidden" name="pk" value="{{ l.pk }}">
+      <input class="form-control form-control-sm" style="width:180px" name="remark" placeholder="Remark (optional)">
+      <button name="action" value="approve" class="btn btn-sm btn-primary"><i class="bi bi-check-lg"></i> Approve</button><button name="action" value="reject" class="btn btn-sm btn-soft text-danger"><i class="bi bi-x-lg"></i> Reject</button></form>
+    {% else %}{{ l.get_status_display|cell }}{% endif %}</div>
+  {% empty %}<div class="empty"><i class="bi bi-envelope-open"></i>No leave requests to show.</div>{% endfor %}</div>
+{% endblock %}

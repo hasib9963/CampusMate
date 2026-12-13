@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Report card{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end gap-2 mb-3 no-print"><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / save as PDF</button></div>
+<div class="paper">
+  <div class="text-center mb-4"><h3 class="mb-0">{{ site.name }}</h3><div class="small text-secondary">{{ site.address }}</div><h5 class="mt-3 text-uppercase" style="letter-spacing:.12em">Academic report card</h5></div>
+  <table class="mb-4"><tr><th>Name</th><td>{{ student.user.display_name }}</td><th>Roll no</th><td>{{ student.roll_no|default:"—" }}</td></tr>
+    <tr><th>Department</th><td>{{ student.department.name }}</td><th>Semester</th><td>{{ student.semester }}</td></tr>
+    <tr><th>Batch</th><td>{{ student.academic_year|default:"—" }}</td><th>Attendance</th><td>{% if att.percent is not None %}{{ att.percent }}%{% else %}—{% endif %}</td></tr></table>
+  <table><thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Marks</th><th>%</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+    {% for r in results %}<tr><td>{{ r.course.code }}</td><td>{{ r.course.name }}</td><td>{{ r.credits }}</td><td>{{ r.obtained|floatformat:"-1" }}/{{ r.maximum|floatformat:"-1" }}</td><td>{{ r.percent }}</td><td><b>{{ r.grade }}</b></td><td>{{ r.points|floatformat:1 }}</td></tr>
+    {% empty %}<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:1.5rem">No published results yet.</td></tr>{% endfor %}</tbody></table>
+  <div class="d-flex justify-content-between mt-4"><div><b>Total credits:</b> {{ credits }}</div><div style="font-size:1.2rem"><b>CGPA: {% if cgpa is not None %}{{ cgpa|floatformat:2 }}{% else %}—{% endif %} / 4.00</b></div></div>
+  <div class="d-flex justify-content-between mt-5 pt-4 small text-secondary"><div>Generated {% now "j F Y" %}</div><div>Authorised signature: ____________________</div></div>
+</div>
+{% endblock %}

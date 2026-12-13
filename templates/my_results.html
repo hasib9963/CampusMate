@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}My results{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">My results</h1><p class="page-sub">Only published results appear here</p></div>
+  <a class="btn btn-primary" href="{% url 'report_card' student.pk %}"><i class="bi bi-printer me-1"></i>Report card</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">CGPA</div><div class="v">{% if cgpa is not None %}{{ cgpa|floatformat:2 }} <small class="text-secondary fs-6">/ 4.00</small>{% else %}—{% endif %}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Courses graded</div><div class="v">{{ results|length }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Credits earned</div><div class="v">{{ credits }}</div></div></div>
+</div>
+<div class="card fade-up"><div class="table-responsive"><table class="table table-modern table-hover align-middle">
+  <thead><tr><th>Course</th><th>Credits</th><th>Assessments</th><th>Total</th><th>%</th><th>Grade</th><th>Points</th></tr></thead><tbody>
+  {% for r in results %}<tr><td><b>{{ r.course.code }}</b><div class="small text-secondary">{{ r.course.name }}</div></td><td>{{ r.credits }}</td>
+    <td class="small">{% for m in r.marks %}{{ m.exam.title }}: {{ m.marks|floatformat:"-1" }}/{{ m.exam.max_marks|floatformat:"-1" }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+    <td>{{ r.obtained|floatformat:"-1" }}/{{ r.maximum|floatformat:"-1" }}</td><td>{{ r.percent }}%</td>
+    <td><span class="pill pill-{% if r.grade == 'F' %}danger{% elif r.points >= 3.3 %}success{% else %}info{% endif %}">{{ r.grade }}</span></td><td>{{ r.points|floatformat:1 }}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty"><i class="bi bi-award"></i>No published results yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Weekly timetable</h1><p class="page-sub">{{ subtitle }}</p></div>
+  <div class="d-flex gap-2 no-print">{% if user.role == 1 %}<a class="btn btn-soft" href="{% url 'crud_list' 'slot' %}"><i class="bi bi-sliders me-1"></i>Edit schedule</a>{% endif %}<button class="btn btn-soft" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button></div></div>
+{% if filters %}
+<form method="get" class="card card-pad mb-3 row g-2 align-items-end mx-0 no-print">
+  <div class="col-md-4"><label class="form-label">Department</label><select class="form-select" name="department" onchange="this.form.submit()">{% for d in filters.departments %}<option value="{{ d.pk }}" {% if filters.dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Semester</label><select class="form-select" name="semester" onchange="this.form.submit()"><option value="">All</option>{% for s in filters.semesters %}<option value="{{ s }}" {% if filters.sem == s|stringformat:"s" %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Teacher</label><select class="form-select" name="teacher" onchange="this.form.submit()"><option value="">All</option>{% for t in filters.teachers %}<option value="{{ t.pk }}" {% if filters.tch == t.pk|stringformat:"s" %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+</form>{% endif %}
+<div class="tt-grid">
+{% for d in days %}
+  <div class="tt-day {% if d.today %}today{% endif %}"><h6>{{ d.name }}{% if d.today %}<span class="pill pill-info">Today</span>{% endif %}</h6>
+    {% for s in d.slots %}<div class="tt-slot"><div class="t">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</div><b class="d-block">{{ s.course.name }}</b>
+      <span class="small text-secondary">{{ s.course.code }}{% if s.room %} · {{ s.room }}{% endif %}{% if s.course.teacher %}<br>{{ s.course.teacher }}{% endif %}</span></div>
+    {% empty %}<div class="tt-slot text-secondary small">No classes</div>{% endfor %}</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Assignments</h1><p class="page-sub">{% if user.role == 3 %}Your to-do list across all courses{% else %}Assignments you've created{% endif %}</p></div></div>
+<div class="card fade-up">
+  {% for r in rows %}<a class="attention" href="{% url 'assignment_detail' r.a.pk %}"><span class="icon-chip ic-warning"><i class="bi bi-journal-check"></i></span>
+    <span class="flex-grow-1"><b class="d-block">{{ r.a.title }}</b><span class="small text-secondary">{{ r.a.course.code }} · {{ r.a.course.name }} · due {{ r.a.due_at|date:"D j M Y, H:i" }}</span></span>
+    {% if user.role == 3 %}{% if r.sub and r.sub.marks is not None %}<b class="me-2">{{ r.sub.marks|floatformat:"-1" }}/{{ r.a.max_marks|floatformat:"-1" }}</b>{% endif %}{{ r.status|cell }}
+    {% else %}<span class="pill pill-info">{{ r.total }} submitted</span>{% if r.ungraded %}<span class="pill pill-warning ms-1">{{ r.ungraded }} to grade</span>{% endif %}{% endif %}</a>
+  {% empty %}<div class="empty"><i class="bi bi-journal-x"></i>No assignments yet.</div>{% endfor %}
+</div>
+{% endblock %}

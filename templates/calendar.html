@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Academic calendar</h1><p class="page-sub">Holidays, exams{% if user.role != 1 %}, assignment deadlines{% endif %} and events</p></div>
+  {% if can_edit %}<div class="d-flex gap-2"><a class="btn btn-primary" href="{% url 'crud_add' 'event' %}"><i class="bi bi-plus-lg me-1"></i>Add event</a> <a class="btn btn-soft" href="{% url 'crud_list' 'event' %}">Manage events</a></div>{% endif %}</div>
+<div class="row g-3">
+  <div class="col-xl-9"><div class="card fade-up">
+    <div class="card-head"><a class="btn btn-soft btn-icon" href="?month={{ prev }}"><i class="bi bi-chevron-left"></i></a><h5 class="m-0">{{ month|date:"F Y" }}</h5>
+      <a class="btn btn-soft btn-icon" href="?month={{ next }}"><i class="bi bi-chevron-right"></i></a></div>
+    <div class="table-responsive"><table class="cal"><thead><tr>{% for d in weekdays %}<th>{{ d }}</th>{% endfor %}</tr></thead><tbody>
+    {% for week in weeks %}<tr>{% for day in week %}<td class="{% if not day.in_month %}out{% endif %} {% if day.today %}today{% endif %}"><span class="d">{{ day.date.day }}</span>
+      {% for it in day.items|slice:":3" %}<span class="chip chip-{{ it.tone }}" title="{{ it.title }}"><i class="bi bi-{{ it.icon }} me-1"></i>{{ it.title }}</span>{% endfor %}
+      {% if day.items|length > 3 %}<span class="small text-secondary">+{{ day.items|length|add:"-3" }} more</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-xl-3"><div class="card"><div class="card-head"><h6>Coming up</h6></div>
+    {% for e in upcoming %}<div class="list-row"><span class="icon-chip ic-primary"><i class="bi bi-calendar-event"></i></span><div class="grow"><b class="d-block">{{ e.title }}</b>
+      <span class="small text-secondary">{{ e.start_date|date:"D, j M" }}{% if e.end_date %} → {{ e.end_date|date:"j M" }}{% endif %}</span></div></div>
+    {% empty %}<div class="empty py-4">Nothing scheduled.</div>{% endfor %}
+    <div class="card-pad border-top small text-secondary"><span class="chip chip-success d-inline-block">Holiday</span> <span class="chip chip-danger d-inline-block">Exam</span> <span class="chip chip-warning d-inline-block">Deadline</span> <span class="chip chip-primary d-inline-block">Event</span></div></div></div>
+</div>
+{% endblock %}

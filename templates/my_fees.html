@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}My fees{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">My fees</h1><p class="page-sub">Invoices, payments and receipts</p></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Total billed</div><div class="v">{{ billed|money:site.currency }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Paid</div><div class="v text-success">{{ paid|money:site.currency }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Balance due</div><div class="v {% if balance > 0 %}text-danger{% endif %}">{{ balance|money:site.currency }}</div></div></div>
+</div>
+<div class="card mb-3 fade-up"><div class="card-head"><h6>Invoices</h6></div><div class="table-responsive"><table class="table table-modern table-hover">
+  <thead><tr><th>Invoice</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due date</th><th>Status</th></tr></thead><tbody>
+  {% for i in invoices %}<tr><td><b>{{ i.title }}</b></td><td>{{ i.amount|money:site.currency }}</td><td>{{ i.paid|money:site.currency }}</td><td>{{ i.balance|money:site.currency }}</td><td>{{ i.due_date|date:"j M Y" }}</td><td>{{ i.status|cell }}</td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty"><i class="bi bi-receipt"></i>No invoices yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card fade-up"><div class="card-head"><h6>Payment history</h6></div>
+  {% for p in payments %}<div class="list-row"><span class="icon-chip ic-success"><i class="bi bi-check2-circle"></i></span><div class="grow"><b>{{ p.amount|money:site.currency }}</b> · {{ p.invoice.title }}<div class="small text-secondary">{{ p.paid_on|date:"j M Y" }} · {{ p.get_method_display }} · {{ p.receipt_no }}</div></div>
+    <a class="btn btn-soft btn-sm" href="{% url 'receipt' p.pk %}"><i class="bi bi-printer me-1"></i>Receipt</a></div>
+  {% empty %}<div class="empty"><i class="bi bi-wallet2"></i>No payments yet.</div>{% endfor %}</div>
+{% endblock %}

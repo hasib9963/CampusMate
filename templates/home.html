@@ -1,0 +1,117 @@
+{% extends "public_base.html" %}
+{% block body %}
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow"><i class="bi bi-stars"></i>{{ site.name }}</span>
+        <h1>Your campus, <span class="grad-text">in one daily companion.</span></h1>
+        <p class="lead mt-3">Timetables, attendance, assignments, results, fees, library and notices — one modern app that keeps administrators, teachers and students on the same page.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if logged_in %}
+            <a class="btn btn-primary btn-lg" href="{% url 'dashboard' %}">Open your dashboard <i class="bi bi-arrow-right ms-1"></i></a>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="{% url 'register' 'student' %}"><i class="bi bi-mortarboard me-2"></i>Register as Student</a>
+            <a class="btn btn-soft btn-lg" href="{% url 'register' 'teacher' %}"><i class="bi bi-person-badge me-2"></i>Register as Teacher</a>
+            <a class="btn btn-link btn-lg text-decoration-none" href="{% url 'login' %}">Login <i class="bi bi-arrow-right"></i></a>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 text-secondary small">
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Role-based workspaces</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Admin-approved accounts</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Light &amp; dark mode</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="mock-wrap">
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="row g-2">
+                <div class="col-4"><div class="mock-stat"><i class="ic-primary"><span class="bi bi-calendar-check-fill"></span></i><b>Attendance</b><small>Always in sync</small></div></div>
+                <div class="col-4"><div class="mock-stat"><i class="ic-success"><span class="bi bi-award-fill"></span></i><b>Results</b><small>CGPA &amp; grades</small></div></div>
+                <div class="col-4"><div class="mock-stat"><i class="ic-warning"><span class="bi bi-journal-check"></span></i><b>Assignments</b><small>Submit &amp; grade</small></div></div>
+              </div>
+              <div class="mock-chart">
+                <i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i>
+                <i style="height:55%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:84%"></i>
+              </div>
+            </div>
+          </div>
+          <div class="float-card fc-1"><i class="bi bi-bell-fill text-warning"></i>New notice posted</div>
+          <div class="float-card fc-2"><i class="bi bi-check-circle-fill text-success"></i>Results published</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="container pb-5">
+  <div class="card card-pad"><div class="row text-center g-3">
+    <div class="col-6 col-md-3"><div class="stat-value">{{ stats.students }}</div><div class="stat-label">Students</div></div>
+    <div class="col-6 col-md-3"><div class="stat-value">{{ stats.teachers }}</div><div class="stat-label">Teachers</div></div>
+    <div class="col-6 col-md-3"><div class="stat-value">{{ stats.departments }}</div><div class="stat-label">Departments</div></div>
+    <div class="col-6 col-md-3"><div class="stat-value">{{ stats.courses }}</div><div class="stat-label">Courses</div></div>
+  </div></div>
+</section>
+
+<section id="features" class="section section-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="eyebrow"><i class="bi bi-grid-fill"></i>Features</span>
+      <h2 class="section-title">Everything a college runs on</h2>
+      <p class="text-secondary mx-auto" style="max-width:38rem">Replace paper registers, spreadsheets and scattered chat groups with one reliable system.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-primary"><i class="bi bi-clock-history"></i></div><h5>Smart timetable</h5><p class="text-secondary mb-0">Weekly schedules with automatic clash detection for teachers, rooms and classes.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-success"><i class="bi bi-calendar-check-fill"></i></div><h5>Attendance &amp; alerts</h5><p class="text-secondary mb-0">Mark attendance in seconds. Students get a warning when they dip below the minimum.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-warning"><i class="bi bi-journal-check"></i></div><h5>Assignments</h5><p class="text-secondary mb-0">Publish tasks, collect submissions online, grade with feedback and notify instantly.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-info"><i class="bi bi-award-fill"></i></div><h5>Exams &amp; results</h5><p class="text-secondary mb-0">Schedule exams, enter marks, publish results, and get grades, CGPA and printable report cards.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-danger"><i class="bi bi-cash-coin"></i></div><h5>Fees &amp; receipts</h5><p class="text-secondary mb-0">Generate invoices in bulk, record payments, track dues and print receipts.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-primary"><i class="bi bi-book-half"></i></div><h5>Library</h5><p class="text-secondary mb-0">Searchable catalogue, issue and return tracking, due dates and automatic late fines.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-success"><i class="bi bi-megaphone-fill"></i></div><h5>Notices &amp; calendar</h5><p class="text-secondary mb-0">Targeted announcements and an academic calendar with holidays, exams and deadlines.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-warning"><i class="bi bi-bell-fill"></i></div><h5>Notifications</h5><p class="text-secondary mb-0">An in-app inbox so nobody misses a grade, deadline, payment or approval.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="card feature-card"><div class="stat-icon ic-info"><i class="bi bi-graph-up-arrow"></i></div><h5>Reports &amp; exports</h5><p class="text-secondary mb-0">Attendance defaulters, fee dues and department summaries — export to CSV in one click.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="roles" class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="eyebrow"><i class="bi bi-people-fill"></i>For everyone</span>
+      <h2 class="section-title">A workspace for every role</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4"><div class="card role-card"><div class="stat-icon ic-primary"><i class="bi bi-building-fill-gear"></i></div><h4 class="mt-3">Administrators</h4>
+        <ul><li><i class="bi bi-check-circle-fill"></i>Live KPIs, attendance trends and fee collection</li><li><i class="bi bi-check-circle-fill"></i>Departments, courses, teachers, students</li><li><i class="bi bi-check-circle-fill"></i>Approve registrations, leave and requests</li><li><i class="bi bi-check-circle-fill"></i>Fees, library, notices, reports, semester promotion</li></ul></div></div>
+      <div class="col-lg-4"><div class="card role-card"><div class="stat-icon ic-success"><i class="bi bi-person-workspace"></i></div><h4 class="mt-3">Teachers</h4>
+        <ul><li><i class="bi bi-check-circle-fill"></i>Today's classes and pending tasks at a glance</li><li><i class="bi bi-check-circle-fill"></i>Attendance, marks, assignments, materials</li><li><i class="bi bi-check-circle-fill"></i>Message your class with course notices</li><li><i class="bi bi-check-circle-fill"></i>Apply for leave and raise requests</li></ul></div></div>
+      <div class="col-lg-4"><div class="card role-card"><div class="stat-icon ic-warning"><i class="bi bi-mortarboard-fill"></i></div><h4 class="mt-3">Students</h4>
+        <ul><li><i class="bi bi-check-circle-fill"></i>Timetable, deadlines and exams in one place</li><li><i class="bi bi-check-circle-fill"></i>Attendance, results, CGPA and report card</li><li><i class="bi bi-check-circle-fill"></i>Submit assignments, download materials</li><li><i class="bi bi-check-circle-fill"></i>Fees, receipts, library and helpdesk</li></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section section-alt">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow"><i class="bi bi-signpost-split-fill"></i>Getting started</span>
+      <h2 class="section-title">Up and running in three steps</h2></div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4"><div class="step-num">1</div><h5>Register</h5><p class="text-secondary">Create a student or teacher account with your details.</p></div>
+      <div class="col-md-4"><div class="step-num">2</div><h5>Get approved</h5><p class="text-secondary">The administrator verifies and approves your request.</p></div>
+      <div class="col-md-4"><div class="step-num">3</div><h5>Log in</h5><p class="text-secondary">Open your personal dashboard and start your day.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if not logged_in %}
+<section class="section"><div class="container"><div class="cta">
+  <h2 class="mb-2">Ready to make campus life simpler?</h2>
+  <p class="opacity-75 mb-4">Register now — you can log in as soon as your account is approved.</p>
+  <a class="btn btn-light btn-lg me-2 fw-bold" href="{% url 'register' 'student' %}">Register as Student</a>
+  <a class="btn btn-outline-light btn-lg me-2" href="{% url 'register' 'teacher' %}">Register as Teacher</a>
+  <a class="btn btn-link text-white btn-lg" href="{% url 'login' %}">Login</a>
+</div></div></section>
+{% endif %}
+{% endblock %}

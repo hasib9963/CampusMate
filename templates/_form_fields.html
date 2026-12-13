@@ -1,0 +1,12 @@
+{% load ui %}
+{% if form.non_field_errors %}<div class="alert alert-danger py-2"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
+<div class="row g-3">
+{% for f in form %}
+  <div class="{% if f|is_wide %}col-12{% else %}col-md-6{% endif %}">
+    <label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %}<span class="text-danger"> *</span>{% endif %}</label>
+    {{ f }}
+    {% if f.help_text %}<div class="form-text small">{{ f.help_text }}</div>{% endif %}
+    {% for e in f.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</div>{% endfor %}
+  </div>
+{% endfor %}
+</div>

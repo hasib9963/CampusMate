@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Library{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Library</h1><p class="page-sub">Search the catalogue and track your borrowed books</p></div>
+  {% if user.role == 1 %}<div class="d-flex gap-2"><a class="btn btn-primary" href="{% url 'book_issue' %}"><i class="bi bi-box-arrow-right me-1"></i>Issue book</a><a class="btn btn-soft" href="{% url 'issued_books' %}">Issued books</a><a class="btn btn-soft" href="{% url 'crud_list' 'book' %}">Manage catalogue</a></div>{% endif %}</div>
+<div class="row g-3">
+  <div class="{% if mine is not None %}col-xl-8{% else %}col-12{% endif %}"><div class="card fade-up">
+    <form class="card-pad pb-0 row g-2" method="get"><div class="col-md-6"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" name="q" value="{{ q }}" placeholder="Title, author or ISBN"></div></div>
+      <div class="col-md-4"><select class="form-select" name="category" onchange="this.form.submit()"><option value="">All categories</option>{% for c in categories %}<option {% if c == cat %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-soft">Search</button></div></form>
+    <div class="table-responsive mt-3"><table class="table table-modern table-hover"><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Availability</th></tr></thead><tbody>
+    {% for b in page %}<tr><td><b>{{ b.title }}</b>{% if b.isbn %}<div class="small text-secondary">ISBN {{ b.isbn }}</div>{% endif %}</td><td>{{ b.author }}</td><td>{{ b.category|default:"—" }}</td>
+      <td>{% if b.available %}<span class="pill pill-success"><i class="bi bi-check-circle-fill"></i>{{ b.available }} of {{ b.copies }}</span>{% else %}<span class="pill pill-danger">All issued</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4"><div class="empty"><i class="bi bi-book"></i>No books found.</div></td></tr>{% endfor %}</tbody></table></div>
+    {% include "_pagination.html" %}</div></div>
+  {% if mine is not None %}<div class="col-xl-4"><div class="card fade-up"><div class="card-head"><h6>My books</h6></div>
+    {% for i in mine %}<div class="list-row"><span class="icon-chip ic-info"><i class="bi bi-book-half"></i></span><div class="grow"><b class="d-block text-truncate">{{ i.book.title }}</b>
+      <span class="small text-secondary">{% if i.returned_on %}Returned {{ i.returned_on|date:"j M" }}{% else %}Due {{ i.due_on|date:"j M Y" }}{% endif %}{% if i.current_fine %} · fine {{ i.current_fine|money:site.currency }}{% endif %}</span></div>
+      {% if i.returned_on %}<span class="pill pill-success">Returned</span>{% elif i.is_overdue %}<span class="pill pill-danger">Overdue</span>{% else %}<span class="pill pill-info">Borrowed</span>{% endif %}</div>
+    {% empty %}<div class="empty py-4"><i class="bi bi-book"></i>You haven't borrowed any books.</div>{% endfor %}
+    <div class="card-pad border-top small text-secondary">Loan period {{ site.library_loan_days }} days · late fine {{ site.library_fine_per_day|money:site.currency }}/day. Visit the library desk to borrow or return.</div></div></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% load static ui %}
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎓%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script>(function(){var t=null;try{t=localStorage.getItem("sms-theme")}catch(e){}if(!t){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-bs-theme",t)})();</script>
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <title>{% block title %}Dashboard{% endblock %} · {{ site.name }}</title>
+</head>
+<body>
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}">
+    <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+    <span><b>CampusMate</b><small class="site d-block">{{ site.name }}</small></span>
+  </a>
+  <nav>
+  {% if user.role == 1 %}
+    <div class="nav-label">Overview</div>
+    <a class="side-link {% active 'dashboard' %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="side-link {% active 'hod_approvals' %}" href="{% url 'hod_approvals' %}"><i class="bi bi-person-check-fill"></i>Approvals{% if pending_approvals %}<span class="badge rounded-pill text-bg-danger">{{ pending_approvals }}</span>{% endif %}</a>
+    <div class="nav-label">People</div>
+    <a class="side-link {% active 'crud:teacher' %}" href="{% url 'crud_list' 'teacher' %}"><i class="bi bi-person-badge-fill"></i>Teachers</a>
+    <a class="side-link {% active 'crud:student' %}" href="{% url 'crud_list' 'student' %}"><i class="bi bi-mortarboard-fill"></i>Students</a>
+    <div class="nav-label">Academics</div>
+    <a class="side-link {% active 'crud:department' %}" href="{% url 'crud_list' 'department' %}"><i class="bi bi-building"></i>Departments</a>
+    <a class="side-link {% active 'crud:course' 'course_detail' 'attendance_take' 'exam_marks' 'assignment_detail' %}" href="{% url 'crud_list' 'course' %}"><i class="bi bi-journal-bookmark-fill"></i>Courses</a>
+    <a class="side-link {% active 'timetable' %}" href="{% url 'timetable' %}"><i class="bi bi-clock-history"></i>Timetable</a>
+    <a class="side-link {% active 'calendar' %}" href="{% url 'calendar' %}"><i class="bi bi-calendar3"></i>Calendar</a>
+    <div class="nav-label">Operations</div>
+    <a class="side-link {% active 'notices' 'notice_add' %}" href="{% url 'notices' %}"><i class="bi bi-megaphone-fill"></i>Notices</a>
+    <a class="side-link {% active 'fees_manage' 'invoice_bulk' 'payment_add' %}" href="{% url 'fees_manage' %}"><i class="bi bi-cash-coin"></i>Fees</a>
+    <a class="side-link {% active 'library' 'issued_books' 'book_issue' 'crud:book' %}" href="{% url 'library' %}"><i class="bi bi-book-half"></i>Library</a>
+    <a class="side-link {% active 'leave_manage' %}" href="{% url 'leave_manage' %}"><i class="bi bi-envelope-paper-fill"></i>Leave requests</a>
+    <a class="side-link {% active 'helpdesk_manage' %}" href="{% url 'helpdesk_manage' %}"><i class="bi bi-life-preserver"></i>Helpdesk</a>
+    <div class="nav-label">Insights & setup</div>
+    <a class="side-link {% active 'reports' %}" href="{% url 'reports' %}"><i class="bi bi-graph-up-arrow"></i>Reports</a>
+    <a class="side-link {% active 'crud:slot' 'crud:room' 'crud:year' 'crud:event' %}" href="{% url 'crud_list' 'slot' %}"><i class="bi bi-sliders"></i>Schedule & setup</a>
+    <a class="side-link {% active 'tools' %}" href="{% url 'tools' %}"><i class="bi bi-tools"></i>Tools</a>
+    <a class="side-link {% active 'site_settings' %}" href="{% url 'site_settings' %}"><i class="bi bi-gear-fill"></i>Settings</a>
+  {% else %}
+    <div class="nav-label">Overview</div>
+    <a class="side-link {% active 'dashboard' %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <div class="nav-label">{% if user.role == 2 %}Teaching{% else %}Learning{% endif %}</div>
+    <a class="side-link {% active 'my_courses' 'course_detail' 'attendance_take' 'exam_marks' 'exam_add' 'assignment_add' 'material_add' %}" href="{% url 'my_courses' %}"><i class="bi bi-journal-bookmark-fill"></i>My courses</a>
+    <a class="side-link {% active 'assignments' 'assignment_detail' %}" href="{% url 'assignments' %}"><i class="bi bi-journal-check"></i>Assignments</a>
+    <a class="side-link {% active 'timetable' %}" href="{% url 'timetable' %}"><i class="bi bi-clock-history"></i>Timetable</a>
+    <a class="side-link {% active 'calendar' %}" href="{% url 'calendar' %}"><i class="bi bi-calendar3"></i>Calendar</a>
+    {% if user.role == 3 %}
+    <div class="nav-label">My records</div>
+    <a class="side-link {% active 'my_attendance' %}" href="{% url 'my_attendance' %}"><i class="bi bi-calendar-check-fill"></i>Attendance</a>
+    <a class="side-link {% active 'my_results' %}" href="{% url 'my_results' %}"><i class="bi bi-award-fill"></i>Results</a>
+    <a class="side-link {% active 'my_fees' %}" href="{% url 'my_fees' %}"><i class="bi bi-cash-coin"></i>Fees</a>
+    {% endif %}
+    <div class="nav-label">Campus</div>
+    <a class="side-link {% active 'notices' 'notice_add' %}" href="{% url 'notices' %}"><i class="bi bi-megaphone-fill"></i>Notices</a>
+    <a class="side-link {% active 'library' %}" href="{% url 'library' %}"><i class="bi bi-book-half"></i>Library</a>
+    <a class="side-link {% active 'leave' %}" href="{% url 'leave' %}"><i class="bi bi-envelope-paper-fill"></i>Leave</a>
+    <a class="side-link {% active 'helpdesk' %}" href="{% url 'helpdesk' %}"><i class="bi bi-life-preserver"></i>Helpdesk</a>
+  {% endif %}
+  </nav>
+  <a class="side-user mt-4 text-decoration-none d-block" href="{% url 'profile' %}">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <div class="avatar">{% if user.photo %}<img src="{{ user.photo.url }}" alt="">{% else %}{{ user.display_name|initials }}{% endif %}</div>
+      <div class="overflow-hidden"><div class="name text-truncate">{{ user.display_name }}</div><div class="role">{{ user.get_role_display }}</div></div>
+    </div>
+  </a>
+  <form method="post" action="{% url 'logout' %}" class="mt-2">{% csrf_token %}
+    <button class="btn btn-sm w-100 text-white" style="background:rgba(255,255,255,.1)"><i class="bi bi-box-arrow-right me-1"></i>Log out</button>
+  </form>
+</aside>
+<div id="backdrop" class="backdrop"></div>
+
+<div class="main">
+  <header class="topbar no-print">
+    <div class="d-flex align-items-center gap-3 flex-grow-1">
+      <button class="btn btn-soft btn-icon d-lg-none" data-sidebar-toggle aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
+      <form class="top-search" action="{% url 'search' %}" method="get"><i class="bi bi-search"></i>
+        <input class="form-control" type="search" name="q" placeholder="Search courses, people, books, notices…" value="{{ request.GET.q|default:'' }}"></form>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-secondary small d-none d-xl-block me-2"><i class="bi bi-calendar4-week me-1"></i>{% now "D, j M Y" %}</span>
+      <div class="dropdown bell">
+        <button class="btn btn-soft btn-icon" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Notifications"><i class="bi bi-bell-fill"></i></button>
+        {% if unread_count %}<span class="dot">{{ unread_count }}</span>{% endif %}
+        <div class="dropdown-menu dropdown-menu-end notif-menu">
+          <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="border-color:var(--line)!important">
+            <b>Notifications</b>
+            <form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button></form></div>
+          {% for n in recent_notifications %}
+            <a class="notif-item {% if not n.is_read %}unread{% endif %}" href="{% url 'notification_open' n.pk %}">
+              <span class="notif-ico"><i class="bi bi-bell"></i></span>
+              <span class="grow"><b class="d-block small">{{ n.title }}</b><span class="small text-secondary">{{ n.message|truncatechars:70 }}</span>
+                <span class="d-block text-secondary" style="font-size:.7rem">{{ n.created_at|timesince }} ago</span></span></a>
+          {% empty %}<div class="text-center text-secondary py-4 small"><i class="bi bi-bell-slash fs-3 d-block mb-1"></i>You're all caught up</div>{% endfor %}
+          <a class="d-block text-center py-2 small fw-semibold text-decoration-none" href="{% url 'notifications' %}">View all</a>
+        </div>
+      </div>
+      <button class="btn btn-soft btn-icon" data-theme-toggle aria-label="Toggle theme"><i data-theme-icon class="bi bi-moon-stars-fill"></i></button>
+      <a href="{% url 'profile' %}" class="avatar-sm text-decoration-none overflow-hidden">{% if user.photo %}<img src="{{ user.photo.url }}" alt="">{% else %}{{ user.display_name|initials }}{% endif %}</a>
+    </div>
+  </header>
+  <main class="content">
+    {% for m in messages %}
+      <div class="alert alert-auto alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        <i class="bi {% if m.tags == 'success' %}bi-check-circle-fill{% elif m.tags == 'error' %}bi-exclamation-octagon-fill{% elif m.tags == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+        <div>{{ m }}</div><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

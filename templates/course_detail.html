@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="pill pill-info mb-2">{{ course.code }}</span><h1 class="page-title">{{ course.name }}</h1>
+    <p class="page-sub">{{ course.department.name }} · Semester {{ course.semester }} · {{ course.credits }} credits · <i class="bi bi-person-badge"></i> {{ course.teacher|default:"No teacher assigned" }}</p></div>
+  {% if is_manager %}<div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{% url 'attendance_take' course.pk %}"><i class="bi bi-calendar-check me-1"></i>Take attendance</a>
+    <a class="btn btn-soft" href="{% url 'notice_add' %}"><i class="bi bi-megaphone me-1"></i>Post notice</a></div>{% endif %}
+</div>
+<ul class="nav nav-pills tabs-modern mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link {% if tab == 'overview' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-overview"><i class="bi bi-grid me-1"></i>Overview</button></li>
+  {% if is_manager %}<li class="nav-item"><button class="nav-link {% if tab == 'students' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-students"><i class="bi bi-people me-1"></i>Students<span class="badge text-bg-secondary">{{ roster|length }}</span></button></li>{% endif %}
+  <li class="nav-item"><button class="nav-link {% if tab == 'attendance' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-attendance"><i class="bi bi-calendar-check me-1"></i>Attendance</button></li>
+  <li class="nav-item"><button class="nav-link {% if tab == 'exams' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-exams"><i class="bi bi-pencil-square me-1"></i>Exams &amp; marks</button></li>
+  <li class="nav-item"><button class="nav-link {% if tab == 'assignments' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-assignments"><i class="bi bi-journal-check me-1"></i>Assignments</button></li>
+  <li class="nav-item"><button class="nav-link {% if tab == 'materials' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#t-materials"><i class="bi bi-folder2-open me-1"></i>Materials<span class="badge text-bg-secondary">{{ materials|length }}</span></button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade {% if tab == 'overview' %}show active{% endif %}" id="t-overview">
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="card h-100"><div class="card-head"><h6>About this course</h6></div><div class="card-pad">
+        <p class="text-secondary">{{ course.description|default:"No description provided." }}</p>
+        <h6 class="mt-3">Weekly schedule</h6>
+        {% for s in slots %}<div class="class-card mb-2"><div class="class-time">{{ s.get_weekday_display|slice:":3" }}<small>{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</small></div><div class="class-bar"></div>
+          <div class="text-secondary small">{% if s.room %}<i class="bi bi-geo-alt"></i> {{ s.room }}{% else %}Room to be announced{% endif %}</div></div>
+        {% empty %}<p class="text-secondary small">No timetable slots yet.</p>{% endfor %}</div></div></div>
+      <div class="col-lg-5"><div class="card h-100"><div class="card-head"><h6>Course notices</h6></div>{% include "_notices_mini.html" %}</div></div>
+      {% if not is_manager %}
+      <div class="col-12"><div class="row g-3">
+        <div class="col-md-4"><div class="card stat-mini"><div class="l">My attendance</div><div class="v text-{{ my_att.percent|pct_tone:threshold }}">{% if my_att.percent is not None %}{{ my_att.percent|floatformat:0 }}%{% else %}—{% endif %}</div></div></div>
+        <div class="col-md-4"><div class="card stat-mini"><div class="l">Current grade</div><div class="v">{% if result %}{{ result.grade }} <small class="text-secondary fs-6">({{ result.percent }}%)</small>{% else %}—{% endif %}</div></div></div>
+        <div class="col-md-4"><div class="card stat-mini"><div class="l">Credits</div><div class="v">{{ course.credits }}</div></div></div></div></div>{% endif %}
+    </div>
+  </div>
+
+  {% if is_manager %}
+  <div class="tab-pane fade {% if tab == 'students' %}show active{% endif %}" id="t-students"><div class="card"><div class="table-responsive"><table class="table table-modern table-hover">
+    <thead><tr><th>Name</th><th>Roll no</th><th style="min-width:170px">Attendance</th><th>Avg marks</th><th></th></tr></thead><tbody>
+    {% for r in roster %}<tr><td><div class="cell-name"><span class="avatar-sm">{{ r.student.user.display_name|initials }}</span>{{ r.student.user.display_name }}</div></td><td>{{ r.student.roll_no|default:"—" }}</td>
+      <td>{% if r.att.percent is not None %}<div class="d-flex align-items-center gap-2"><div class="progress progress-thin flex-grow-1"><div class="progress-bar bg-{{ r.att.percent|pct_tone:threshold }}" style="width:{{ r.att.percent }}%"></div></div><b class="small text-{{ r.att.percent|pct_tone:threshold }}">{{ r.att.percent|floatformat:0 }}%</b></div>{% else %}<span class="text-secondary small">No classes yet</span>{% endif %}</td>
+      <td>{% if r.marks is not None %}{{ r.marks }}%{% else %}—{% endif %}</td>
+      <td class="text-end"><a class="btn btn-soft btn-sm" href="{% url 'student_detail' r.student.pk %}">Profile</a></td></tr>
+    {% empty %}<tr><td colspan="5"><div class="empty"><i class="bi bi-people"></i>No approved students in this department &amp; semester yet.</div></td></tr>{% endfor %}</tbody></table></div></div></div>
+  {% endif %}
+
+  <div class="tab-pane fade {% if tab == 'attendance' %}show active{% endif %}" id="t-attendance">
+    {% if is_manager %}
+    <div class="card"><div class="card-head"><h6>Recent sessions</h6><a class="btn btn-primary btn-sm" href="{% url 'attendance_take' course.pk %}">Take / update</a></div>
+      {% for s in sessions %}<a class="attention" href="{% url 'attendance_take' course.pk %}?date={{ s.date|date:'Y-m-d' }}"><span class="icon-chip ic-primary"><i class="bi bi-calendar-check"></i></span>
+        <span class="flex-grow-1"><b>{{ s.date|date:"l, j M Y" }}</b></span><span class="pill pill-success">{{ s.present }}/{{ s.total }} present</span></a>
+      {% empty %}<div class="empty"><i class="bi bi-calendar2-x"></i>No attendance taken yet.</div>{% endfor %}</div>
+    {% else %}
+    <div class="card"><div class="card-head"><h6>My attendance record</h6><b class="text-{{ my_att.percent|pct_tone:threshold }}">{% if my_att.percent is not None %}{{ my_att.percent|floatformat:1 }}% ({{ my_att.attended }}/{{ my_att.total }}){% endif %}</b></div>
+      {% for r in recent_att %}<div class="list-row"><div class="grow">{{ r.attendance.date|date:"l, j M Y" }}</div>{{ r.get_status_display|cell }}</div>
+      {% empty %}<div class="empty"><i class="bi bi-calendar2-x"></i>No attendance recorded yet.</div>{% endfor %}</div>
+    {% endif %}
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'exams' %}show active{% endif %}" id="t-exams">
+    <div class="card"><div class="card-head"><h6>Exams &amp; assessments</h6>{% if is_manager %}<a class="btn btn-primary btn-sm" href="{% url 'exam_add' course.pk %}"><i class="bi bi-plus-lg me-1"></i>Schedule exam</a>{% endif %}</div>
+    {% if is_manager %}
+      {% for e in exams %}<div class="list-row flex-wrap"><span class="icon-chip ic-danger"><i class="bi bi-pencil-square"></i></span>
+        <div class="grow"><b>{{ e.title }}</b> <span class="text-secondary small">· {{ e.kind }}</span><div class="small text-secondary">{{ e.date|date:"D, j M Y" }}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% endif %}{% if e.room %} · {{ e.room }}{% endif %} · max {{ e.max_marks|floatformat:"-1" }} · {{ e.n_marks }} mark{{ e.n_marks|pluralize }} entered</div></div>
+        {% if e.results_published %}<span class="pill pill-success">Published</span>{% else %}<span class="pill pill-secondary">Draft</span>{% endif %}
+        <a class="btn btn-soft btn-sm" href="{% url 'exam_marks' e.pk %}"><i class="bi bi-ui-checks-grid me-1"></i>Marks</a>
+        <form method="post" action="{% url 'exam_publish' e.pk %}">{% csrf_token %}<button class="btn btn-soft btn-sm">{% if e.results_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+        <a class="btn btn-soft btn-icon" href="{% url 'exam_edit' e.pk %}"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{% url 'exam_delete' e.pk %}" onsubmit="return confirm('Delete this exam and its marks?')">{% csrf_token %}<button class="btn btn-soft btn-icon text-danger"><i class="bi bi-trash3"></i></button></form></div>
+      {% empty %}<div class="empty"><i class="bi bi-pencil-square"></i>No exams scheduled.</div>{% endfor %}
+    {% else %}
+      {% for e in exams %}<div class="list-row"><span class="icon-chip ic-danger"><i class="bi bi-pencil-square"></i></span><div class="grow"><b>{{ e.title }}</b> <span class="text-secondary small">· {{ e.kind }}</span>
+        <div class="small text-secondary">{{ e.date|date:"D, j M Y" }}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% endif %}{% if e.room %} · {{ e.room }}{% endif %} · max {{ e.max_marks|floatformat:"-1" }}</div></div></div>
+      {% empty %}<div class="empty"><i class="bi bi-pencil-square"></i>No exams scheduled.</div>{% endfor %}
+      {% if result %}<div class="card-pad border-top"><h6>My marks</h6>{% for m in result.marks %}<div class="d-flex justify-content-between py-1"><span>{{ m.exam.title }}</span><b>{{ m.marks|floatformat:"-1" }} / {{ m.exam.max_marks|floatformat:"-1" }}</b></div>{% endfor %}
+        <div class="d-flex justify-content-between pt-2 mt-1 border-top"><b>Overall</b><b>{{ result.percent }}% · Grade {{ result.grade }}</b></div></div>{% endif %}
+    {% endif %}</div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'assignments' %}show active{% endif %}" id="t-assignments">
+    <div class="card"><div class="card-head"><h6>Assignments</h6>{% if is_manager %}<a class="btn btn-primary btn-sm" href="{% url 'assignment_add' course.pk %}"><i class="bi bi-plus-lg me-1"></i>New assignment</a>{% endif %}</div>
+    {% if is_manager %}
+      {% for a in assignments %}<a class="attention" href="{% url 'assignment_detail' a.pk %}"><span class="icon-chip ic-warning"><i class="bi bi-journal-check"></i></span>
+        <span class="flex-grow-1"><b class="d-block">{{ a.title }}</b><span class="small text-secondary">Due {{ a.due_at|date:"D j M, H:i" }} · max {{ a.max_marks|floatformat:"-1" }}</span></span>
+        <span class="pill pill-info">{{ a.total }} submitted</span>{% if a.ungraded %}<span class="pill pill-warning ms-1">{{ a.ungraded }} to grade</span>{% endif %}</a>
+      {% empty %}<div class="empty"><i class="bi bi-journal-x"></i>No assignments yet.</div>{% endfor %}
+    {% else %}
+      {% for r in assignment_rows %}<a class="attention" href="{% url 'assignment_detail' r.a.pk %}"><span class="icon-chip ic-warning"><i class="bi bi-journal-check"></i></span>
+        <span class="flex-grow-1"><b class="d-block">{{ r.a.title }}</b><span class="small text-secondary">Due {{ r.a.due_at|date:"D j M, H:i" }}</span></span>{{ r.status|cell }}</a>
+      {% empty %}<div class="empty"><i class="bi bi-journal-x"></i>No assignments yet.</div>{% endfor %}
+    {% endif %}</div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'materials' %}show active{% endif %}" id="t-materials">
+    <div class="card"><div class="card-head"><h6>Course materials</h6>{% if is_manager %}<a class="btn btn-primary btn-sm" href="{% url 'material_add' course.pk %}"><i class="bi bi-plus-lg me-1"></i>Share material</a>{% endif %}</div>
+      {% for m in materials %}<div class="list-row"><span class="icon-chip ic-info"><i class="bi bi-{% if m.file %}file-earmark-arrow-down{% else %}link-45deg{% endif %}"></i></span>
+        <div class="grow"><b>{{ m.title }}</b><div class="small text-secondary">{{ m.description|truncatechars:90 }} {{ m.created_at|date:"j M Y" }}</div></div>
+        {% if m.file %}<a class="btn btn-soft btn-sm" href="{{ m.file.url }}" download><i class="bi bi-download me-1"></i>Download</a>{% endif %}
+        {% if m.link %}<a class="btn btn-soft btn-sm" href="{{ m.link }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Open link</a>{% endif %}
+        {% if is_manager %}<form method="post" action="{% url 'material_delete' m.pk %}" onsubmit="return confirm('Remove this material?')">{% csrf_token %}<button class="btn btn-soft btn-icon text-danger"><i class="bi bi-trash3"></i></button></form>{% endif %}</div>
+      {% empty %}<div class="empty"><i class="bi bi-folder2"></i>No materials shared yet.</div>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

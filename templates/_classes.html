@@ -1,0 +1,17 @@
+{# Today's classes. Expects `today_classes` (list of slots or {slot, taken}). #}
+{% for item in today_classes %}{% with s=item.slot|default:item %}
+  <div class="class-card mb-2">
+    <div class="class-time">{{ s.start_time|time:"H:i" }}<small>{{ s.end_time|time:"H:i" }}</small></div>
+    <div class="class-bar"></div>
+    <div class="grow flex-grow-1">
+      <b class="d-block">{{ s.course.name }}</b>
+      <span class="text-secondary small"><i class="bi bi-hash"></i>{{ s.course.code }}{% if s.room %} · <i class="bi bi-geo-alt"></i> {{ s.room }}{% endif %}{% if s.course.teacher and user.role == 3 %} · {{ s.course.teacher }}{% endif %}</span>
+    </div>
+    {% if user.role == 2 %}
+      {% if item.taken %}<span class="pill pill-success"><i class="bi bi-check2"></i>Attendance done</span>
+      {% else %}<a class="btn btn-sm btn-primary" href="{% url 'attendance_take' s.course.pk %}">Take attendance</a>{% endif %}
+    {% endif %}
+  </div>
+{% endwith %}{% empty %}
+  <div class="empty py-4"><i class="bi bi-cup-hot"></i>No classes scheduled today. Enjoy the free time!</div>
+{% endfor %}

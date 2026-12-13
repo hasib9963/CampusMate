@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Marks · {{ exam }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">{{ exam.title }} · marks</h1><p class="page-sub">{{ course.code }} · {{ course.name }} · maximum <b>{{ exam.max_marks|floatformat:"-1" }}</b> {% if exam.results_published %}· <span class="pill pill-success">Published</span>{% else %}· <span class="pill pill-secondary">Draft — students can't see these yet</span>{% endif %}</p></div>
+  <a class="btn btn-soft" href="{% url 'course_detail' course.pk %}?tab=exams"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+<form method="post">{% csrf_token %}
+<div class="card fade-up"><div class="table-responsive"><table class="table table-modern table-hover align-middle">
+  <thead><tr><th>Student</th><th>Roll no</th><th style="width:220px">Marks (out of {{ exam.max_marks|floatformat:"-1" }})</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><div class="cell-name"><span class="avatar-sm">{{ r.student.user.display_name|initials }}</span>{{ r.student.user.display_name }}</div></td><td>{{ r.student.roll_no|default:"—" }}</td>
+    <td><input class="form-control {% if r.error %}is-invalid{% endif %}" type="number" step="0.01" min="0" max="{{ exam.max_marks }}" name="marks_{{ r.student.pk }}" value="{{ r.value }}" placeholder="—">
+      {% if r.error %}<div class="text-danger small mt-1">{{ r.error }}</div>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3"><div class="empty"><i class="bi bi-people"></i>No students in this course.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% if rows %}<div class="card-pad border-top d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-primary"><i class="bi bi-save me-1"></i>Save marks</button>
+    {% if not exam.results_published %}<button class="btn btn-success" name="publish" value="1"><i class="bi bi-megaphone me-1"></i>Save &amp; publish results</button>{% endif %}
+    <span class="small text-secondary">Leave a box blank to skip that student.</span></div>{% endif %}
+</div></form>
+{% endblock %}

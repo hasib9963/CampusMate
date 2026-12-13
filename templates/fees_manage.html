@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Fees{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Fees</h1><p class="page-sub">Invoices, payments and dues</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-primary" href="{% url 'invoice_bulk' %}"><i class="bi bi-receipt me-1"></i>Bulk invoices</a><a class="btn btn-soft" href="{% url 'crud_add' 'invoice' %}"><i class="bi bi-plus-lg me-1"></i>Single invoice</a>
+    <a class="btn btn-soft" href="?{% if qs %}{{ qs }}&{% endif %}export=csv"><i class="bi bi-download me-1"></i>Export CSV</a></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Billed</div><div class="v">{{ billed|money:site.currency }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Collected</div><div class="v text-success">{{ collected|money:site.currency }}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Outstanding</div><div class="v text-danger">{{ outstanding|money:site.currency }}</div></div></div>
+</div>
+<div class="card fade-up">
+  <form method="get" class="card-pad pb-0 row g-2"><div class="col-md-5"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" name="q" value="{{ q }}" placeholder="Student, roll no or invoice title"></div></div>
+    <div class="col-md-3"><select class="form-select" name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+      <option value="paid" {% if status == 'paid' %}selected{% endif %}>Paid</option><option value="partial" {% if status == 'partial' %}selected{% endif %}>Partial</option>
+      <option value="due" {% if status == 'due' %}selected{% endif %}>Due</option><option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option></select></div>
+    <div class="col-auto"><button class="btn btn-soft">Filter</button></div></form>
+  <div class="table-responsive mt-3"><table class="table table-modern table-hover align-middle"><thead><tr><th>Student</th><th>Invoice</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for i in page %}<tr><td><div class="cell-name"><span class="avatar-sm">{{ i.student.user.display_name|initials }}</span><span>{{ i.student.user.display_name }}<small class="d-block text-secondary fw-normal">{{ i.student.roll_no }}</small></span></div></td>
+    <td>{{ i.title }}</td><td>{{ i.amount|money:site.currency }}</td><td>{{ i.paid|money:site.currency }}</td><td>{{ i.balance|money:site.currency }}</td><td>{{ i.due_date|date:"j M Y" }}</td><td>{{ i.status|cell }}</td>
+    <td class="text-end text-nowrap">{% if i.balance > 0 %}<a class="btn btn-sm btn-primary" href="{% url 'payment_add' i.pk %}"><i class="bi bi-cash me-1"></i>Record payment</a>{% endif %}
+      {% for p in i.payments.all %}<a class="btn btn-soft btn-icon" title="Receipt {{ p.receipt_no }}" href="{% url 'receipt' p.pk %}"><i class="bi bi-printer"></i></a>{% endfor %}
+      <a class="btn btn-soft btn-icon" href="{% url 'crud_edit' 'invoice' i.pk %}" title="Edit"><i class="bi bi-pencil-square"></i></a>
+      <form method="post" action="{% url 'crud_delete' 'invoice' i.pk %}" class="d-inline" onsubmit="return confirm('Delete this invoice and its payments?')">{% csrf_token %}<button class="btn btn-soft btn-icon text-danger"><i class="bi bi-trash3"></i></button></form></td></tr>
+  {% empty %}<tr><td colspan="8"><div class="empty"><i class="bi bi-receipt"></i>No invoices found.</div></td></tr>{% endfor %}</tbody></table></div>
+  {% include "_pagination.html" %}</div>
+{% endblock %}

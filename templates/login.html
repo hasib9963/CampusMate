@@ -1,0 +1,27 @@
+{% extends "auth_base.html" %}
+{% block title %}Login{% endblock %}
+{% block side %}
+  <h2>Welcome back.<br>Let's make today count.</h2>
+  <ul class="auth-points">
+    <li><i class="bi bi-clock-history"></i><span>Today's classes, deadlines and exams in one view</span></li>
+    <li><i class="bi bi-bell-fill"></i><span>Instant notifications for grades, notices and payments</span></li>
+    <li><i class="bi bi-shield-check"></i><span>Secure, role-based access for every member of campus</span></li>
+  </ul>
+{% endblock %}
+{% block card %}
+  <h3 class="fw-bold mb-1">Sign in</h3>
+  <p class="text-secondary mb-4">Use the account approved by your administrator.</p>
+  <form method="post">{% csrf_token %}
+    <label class="form-label">Username</label>
+    <div class="input-group mb-3"><span class="input-group-text"><i class="bi bi-person"></i></span>
+      <input class="form-control" name="username" placeholder="Enter your username" required autofocus></div>
+    <label class="form-label">Password</label>
+    <div class="input-group mb-4"><span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input class="form-control" type="password" name="password" placeholder="Enter your password" required></div>
+    <button class="btn btn-primary btn-lg w-100">Login <i class="bi bi-arrow-right ms-1"></i></button>
+  </form>
+  <hr class="my-4">
+  <div class="text-center text-secondary small">New here? Register as
+    <a class="fw-semibold text-decoration-none" href="{% url 'register' 'student' %}">Student</a> or
+    <a class="fw-semibold text-decoration-none" href="{% url 'register' 'teacher' %}">Teacher</a></div>
+{% endblock %}

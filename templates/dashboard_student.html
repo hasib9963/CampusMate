@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome fade-up"><span class="chip"><i class="bi bi-mortarboard-fill"></i>{{ user.student.department.name }} · Semester {{ user.student.semester }}</span>
+  <h2>Hi {{ user.first_name|default:user.username }}, ready for today?</h2>
+  <p>{% now "l, j F" %} · Roll no {{ user.student.roll_no|default:"—" }}</p></div>
+{% if low %}
+  <div class="alert alert-danger"><i class="bi bi-exclamation-octagon-fill"></i><div><b>Low attendance:</b>
+    {% for r in low %}{{ r.course.code }} ({{ r.percent|floatformat:0 }}%){% if not forloop.last %}, {% endif %}{% endfor %} — below the {{ threshold }}% minimum.</div></div>
+{% endif %}
+{% if balance > 0 %}
+  <div class="alert alert-warning"><i class="bi bi-cash-coin"></i><div>You have an outstanding fee balance of <b>{{ balance|money:site.currency }}</b>. <a href="{% url 'my_fees' %}" class="fw-semibold">View fees</a></div></div>
+{% endif %}
+<div class="row g-3 mb-4">
+  {% for label, value, tone, icon, url, key in cards %}
+  <div class="col-6 col-xl-3"><a class="text-decoration-none" href="{% url url %}"><div class="card stat fade-up">
+    <div class="stat-icon ic-{{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+    <div><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-head"><h6>Today's classes</h6><a class="small text-decoration-none" href="{% url 'timetable' %}">Full timetable</a></div>
+    <div class="card-pad">{% include "_classes.html" %}</div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-head"><h6>Due soon</h6><a class="small text-decoration-none" href="{% url 'assignments' %}">All assignments</a></div>
+    {% for a in assignments %}<a class="attention" href="{% url 'assignment_detail' a.pk %}"><span class="icon-chip ic-warning"><i class="bi bi-journal-check"></i></span>
+      <span class="flex-grow-1"><b class="d-block">{{ a.title }}</b><span class="small text-secondary">{{ a.course.code }} · due {{ a.due_at|date:"D j M, H:i" }}</span></span><i class="bi bi-chevron-right text-secondary"></i></a>
+    {% empty %}<div class="empty py-3"><i class="bi bi-emoji-sunglasses"></i>No pending assignments.</div>{% endfor %}
+    <div class="card-head border-top"><h6>Upcoming exams</h6></div>
+    {% for e in exams %}<div class="list-row"><span class="icon-chip ic-danger"><i class="bi bi-pencil-square"></i></span>
+      <div class="grow"><b class="d-block">{{ e.course.code }} · {{ e.title }}</b><span class="small text-secondary">{{ e.date|date:"D, j M" }}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% endif %}{% if e.room %} · {{ e.room }}{% endif %}</span></div></div>
+    {% empty %}<div class="empty py-3"><i class="bi bi-emoji-smile"></i>No upcoming exams.</div>{% endfor %}
+  </div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Attendance by course</h6><a class="small text-decoration-none" href="{% url 'my_attendance' %}">Details</a></div>
+    <div class="card-pad">{% for r in att_rows %}
+      <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><b>{{ r.course.code }} · {{ r.course.name }}</b>
+        <span class="text-{{ r.percent|pct_tone:threshold }}">{% if r.percent is not None %}{{ r.percent|floatformat:0 }}%{% else %}No classes yet{% endif %}</span></div>
+        <div class="progress progress-thin"><div class="progress-bar bg-{{ r.percent|pct_tone:threshold }}" style="width:{{ r.percent|default:0 }}%"></div></div></div>
+    {% empty %}<div class="empty py-3">No courses yet.</div>{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>{{ charts.1.title }}</h6></div><div class="card-pad">
+    {% if charts.1.labels %}<div class="chart-box" style="height:250px"><canvas id="c2"></canvas></div>{% else %}<div class="empty py-4"><i class="bi bi-award"></i>Results will appear once published.</div>{% endif %}</div></div></div>
+  <canvas id="c1" hidden></canvas>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Latest notices</h6><a class="small text-decoration-none" href="{% url 'notices' %}">View all</a></div>{% include "_notices_mini.html" %}</div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h6>Library — books with me</h6><a class="small text-decoration-none" href="{% url 'library' %}">Catalogue</a></div>
+    {% for b in borrowed %}<div class="list-row"><span class="icon-chip ic-info"><i class="bi bi-book-half"></i></span><div class="grow"><b class="d-block text-truncate">{{ b.book.title }}</b>
+      <span class="small text-secondary">Due {{ b.due_on|date:"j M Y" }}</span></div>{% if b.is_overdue %}<span class="pill pill-danger">Overdue</span>{% else %}<span class="pill pill-info">Borrowed</span>{% endif %}</div>
+    {% empty %}<div class="empty py-4"><i class="bi bi-book"></i>No borrowed books.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}
+{% block scripts %}{% include "_charts.html" %}{% endblock %}

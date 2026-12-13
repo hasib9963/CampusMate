@@ -1,0 +1,37 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{{ charts|json_script:"chart-data" }}
+<script>
+(function () {
+  const specs = JSON.parse(document.getElementById('chart-data').textContent);
+  const palette = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#64748b'];
+  const live = [];
+  function render() {
+    live.splice(0).forEach(c => c.destroy());
+    const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    const text = dark ? '#94a3b8' : '#64748b', grid = dark ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.14)';
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif"; Chart.defaults.color = text;
+    specs.forEach(c => {
+      const el = document.getElementById(c.id); if (!el) return;
+      const round = ['pie', 'doughnut'].includes(c.type), line = c.type === 'line', single = c.datasets.length === 1;
+      live.push(new Chart(el, {
+        type: c.type,
+        data: { labels: c.labels, datasets: c.datasets.map((d, i) => ({
+          label: d.label, data: d.data,
+          backgroundColor: line ? 'rgba(99,102,241,.15)' : (c.colors ? (round ? c.colors : (single ? c.colors : c.colors[i % c.colors.length]))
+            : (round || single ? c.labels.map((_, j) => palette[j % palette.length]) : palette[i % palette.length])),
+          borderColor: line ? '#6366f1' : undefined, fill: line, tension: .35, pointRadius: line ? 3 : 0, pointBackgroundColor: '#6366f1',
+          borderWidth: line ? 2.5 : 0, borderRadius: round || line ? 0 : 8, borderSkipped: false, maxBarThickness: 40, hoverOffset: round ? 8 : 0
+        })) },
+        options: { maintainAspectRatio: false, cutout: round ? '68%' : undefined,
+          plugins: {
+            legend: { display: round || !single, position: round ? 'bottom' : 'top', align: round ? 'center' : 'end', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 16 } },
+            tooltip: { padding: 12, cornerRadius: 10, backgroundColor: dark ? '#1e293b' : '#0f172a', callbacks: { label: ctx => ` ${ctx.label || ''} ${ctx.formattedValue}${c.suffix || ''}`.trim() } }
+          },
+          scales: round ? {} : { x: { grid: { display: false }, border: { display: false } },
+            y: { beginAtZero: true, border: { display: false }, grid: { color: grid }, ticks: { precision: c.decimals, maxTicksLimit: 6, callback: v => v + (c.suffix || '') } } } }
+      }));
+    });
+  }
+  render(); document.addEventListener('sms:theme', render);
+})();
+</script>

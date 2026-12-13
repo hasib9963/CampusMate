@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="page-title">{{ title }}</h1><p class="page-sub">{{ total }} record{{ total|pluralize }}</p></div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <a href="{{ add_url }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ add_label|capfirst }}</a>
+    {% if export %}<a class="btn btn-soft" href="?{% if qs %}{{ qs }}&{% endif %}export=csv"><i class="bi bi-download me-1"></i>Export CSV</a>{% endif %}
+  </div>
+</div>
+<div class="card fade-up">
+  {% if has_search or filters %}
+  <form method="get" class="card-pad pb-0 row g-2 align-items-end">
+    {% if has_search %}<div class="col-md-5"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search…"></div></div>{% endif %}
+    {% if filters.department %}<div class="col-6 col-md-3"><select class="form-select" name="department" onchange="this.form.submit()">
+      <option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if applied.department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>{% endif %}
+    {% if filters.semester %}<div class="col-6 col-md-2"><select class="form-select" name="semester" onchange="this.form.submit()">
+      <option value="">All semesters</option>{% for s in semesters %}<option value="{{ s }}" {% if applied.semester == s|stringformat:"s" %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="col-auto"><button class="btn btn-soft">Filter</button>{% if q or applied.department or applied.semester %} <a class="btn btn-link" href="?">Clear</a>{% endif %}</div>
+  </form>
+  {% endif %}
+  <div class="table-responsive mt-3"><table class="table table-modern table-hover">
+    <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>{% for c in r.cells %}<td>{% if forloop.first and headers.0 == "Name" %}<div class="cell-name"><span class="avatar-sm">{{ c|initials }}</span>{{ c }}</div>{% else %}{{ c|cell }}{% endif %}</td>{% endfor %}
+        <td class="text-end text-nowrap">
+          {% for a in r.actions %}
+            {% if a.post %}<form method="post" action="{{ a.url }}" class="d-inline" onsubmit="return confirm('Delete this record? This cannot be undone.')">{% csrf_token %}
+              <button class="btn btn-soft btn-icon text-danger" title="{{ a.label }}"><i class="bi bi-{{ a.icon }}"></i></button></form>
+            {% else %}<a class="btn btn-soft btn-icon" href="{{ a.url }}" title="{{ a.label }}"><i class="bi bi-{{ a.icon }}"></i></a>{% endif %}
+          {% endfor %}</td></tr>
+    {% empty %}<tr><td colspan="{{ headers|length|add:1 }}"><div class="empty"><i class="bi bi-inbox"></i>Nothing here yet.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% include "_pagination.html" %}
+</div>
+{% endblock %}

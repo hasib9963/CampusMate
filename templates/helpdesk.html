@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Helpdesk{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Helpdesk</h1><p class="page-sub">Questions, complaints, suggestions — we'll reply here</p></div></div>
+<div class="row g-3"><div class="col-xl-4"><div class="card fade-up"><div class="card-head"><h6>New request</h6></div><div class="card-pad"><form method="post">{% csrf_token %}{% include "_form_fields.html" %}<button class="btn btn-primary w-100 mt-4">Send</button></form></div></div></div>
+<div class="col-xl-8"><div class="card fade-up"><div class="card-head"><h6>My requests</h6></div>
+  {% for t in tickets %}<div class="list-row flex-wrap align-items-start"><span class="icon-chip ic-primary"><i class="bi bi-life-preserver"></i></span><div class="grow"><b>{{ t.subject }}</b> <span class="text-secondary small">· {{ t.category }} · {{ t.created_at|date:"j M Y" }}</span>
+    <div class="small text-secondary">{{ t.message }}</div>{% if t.reply %}<div class="notice mt-2 py-2"><b class="small">Administration replied</b><div class="body small">{{ t.reply }}</div></div>{% endif %}</div>{% if t.resolved %}{{ "Resolved"|cell }}{% else %}{{ "Open"|cell }}{% endif %}</div>
+  {% empty %}<div class="empty"><i class="bi bi-chat-dots"></i>No requests yet.</div>{% endfor %}</div></div></div>
+{% endblock %}

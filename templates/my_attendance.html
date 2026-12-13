@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">My attendance</h1><p class="page-sub">Minimum required: <b>{{ threshold }}%</b> in every course</p></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Overall attendance</div><div class="v text-{{ overall.percent|pct_tone:threshold }}">{% if overall.percent is not None %}{{ overall.percent|floatformat:1 }}%{% else %}—{% endif %}</div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Classes attended</div><div class="v">{{ overall.attended }} <small class="text-secondary fs-6">of {{ overall.total }}</small></div></div></div>
+  <div class="col-md-4"><div class="card stat-mini"><div class="l">Courses below minimum</div><div class="v">{{ low_count }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-head"><h6>By course</h6></div>
+    {% for r in rows %}<div class="list-row flex-wrap"><div class="grow"><b>{{ r.course.code }} · {{ r.course.name }}</b>
+      <div class="progress progress-thin mt-2"><div class="progress-bar bg-{{ r.percent|pct_tone:threshold }}" style="width:{{ r.percent|default:0 }}%"></div></div>
+      <div class="small text-secondary mt-1">{{ r.attended }} attended · {{ r.absent }} absent · {{ r.total }} classes{% if r.can_miss is not None and r.percent >= threshold %} · you can miss <b>{{ r.can_miss }}</b> more and stay above {{ threshold }}%{% elif r.percent is not None and r.percent < threshold %} · <span class="text-danger">below minimum — attend upcoming classes</span>{% endif %}</div></div>
+      <b class="fs-5 text-{{ r.percent|pct_tone:threshold }}">{% if r.percent is not None %}{{ r.percent|floatformat:0 }}%{% else %}—{% endif %}</b></div>
+    {% empty %}<div class="empty">No courses yet.</div>{% endfor %}</div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-head"><h6>Recent classes</h6></div>
+    {% for r in recent %}<div class="list-row"><div class="grow"><b class="d-block">{{ r.attendance.course.code }}</b><span class="small text-secondary">{{ r.attendance.date|date:"D, j M" }}</span></div>{{ r.get_status_display|cell }}</div>
+    {% empty %}<div class="empty">No records yet.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

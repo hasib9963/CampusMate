@@ -1,0 +1,4 @@
+{% for n in notices %}
+  <div class="list-row"><span class="icon-chip" style="background:{% if n.priority == 'urgent' %}#ef4444{% elif n.priority == 'important' %}#f59e0b{% else %}#6366f1{% endif %}"><i class="bi bi-megaphone-fill"></i></span>
+    <div class="grow"><b class="d-block text-truncate">{{ n.title }}</b><span class="small text-secondary">{{ n.created_at|date:"M j" }} · {{ n.created_by.display_name|default:"Admin" }}</span></div></div>
+{% empty %}<div class="empty py-4"><i class="bi bi-megaphone"></i>No notices yet.</div>{% endfor %}

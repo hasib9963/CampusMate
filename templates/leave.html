@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Leave{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Leave</h1><p class="page-sub">Apply for leave and track decisions</p></div></div>
+<div class="row g-3"><div class="col-xl-4"><div class="card fade-up"><div class="card-head"><h6>New request</h6></div><div class="card-pad"><form method="post">{% csrf_token %}{% include "_form_fields.html" %}<button class="btn btn-primary w-100 mt-4">Submit request</button></form></div></div></div>
+<div class="col-xl-8"><div class="card fade-up"><div class="card-head"><h6>My requests</h6></div>
+  {% for l in leaves %}<div class="list-row flex-wrap"><span class="icon-chip ic-info"><i class="bi bi-envelope-paper"></i></span><div class="grow"><b>{{ l.leave_type }} · {{ l.days }} day{{ l.days|pluralize }}</b>
+    <div class="small text-secondary">{{ l.from_date|date:"j M" }} – {{ l.to_date|date:"j M Y" }} · {{ l.reason|truncatechars:80 }}</div>{% if l.admin_remark %}<div class="small mt-1"><i class="bi bi-chat-left-text"></i> {{ l.admin_remark }}</div>{% endif %}</div>{{ l.get_status_display|cell }}</div>
+  {% empty %}<div class="empty"><i class="bi bi-envelope-open"></i>No leave requests yet.</div>{% endfor %}</div></div></div>
+{% endblock %}

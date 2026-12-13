@@ -1,0 +1,23 @@
+{% extends "auth_base.html" %}
+{% block title %}Register{% endblock %}
+{% block side %}
+  <h2>Join your campus<br>community.</h2>
+  <ul class="auth-points">
+    <li><i class="bi bi-1-circle-fill"></i><span><b>Register</b> with your details</span></li>
+    <li><i class="bi bi-2-circle-fill"></i><span><b>Wait</b> for the administrator to approve your account</span></li>
+    <li><i class="bi bi-3-circle-fill"></i><span><b>Log in</b> and open your personal dashboard</span></li>
+  </ul>
+{% endblock %}
+{% block card %}
+  <h3 class="fw-bold mb-1">Create your account</h3>
+  <p class="text-secondary mb-3">Your request is reviewed by the administrator before you can log in.</p>
+  <div class="btn-group mb-4 w-100" role="group">
+    <a class="btn {% if role == 'student' %}btn-primary{% else %}btn-soft{% endif %}" href="{% url 'register' 'student' %}"><i class="bi bi-mortarboard me-1"></i>Student</a>
+    <a class="btn {% if role == 'teacher' %}btn-primary{% else %}btn-soft{% endif %}" href="{% url 'register' 'teacher' %}"><i class="bi bi-person-badge me-1"></i>Teacher</a>
+  </div>
+  <form method="post">{% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button class="btn btn-primary btn-lg w-100 mt-4">Submit registration</button>
+  </form>
+  <div class="text-center text-secondary small mt-3">Already approved? <a class="fw-semibold text-decoration-none" href="{% url 'login' %}">Login</a></div>
+{% endblock %}
